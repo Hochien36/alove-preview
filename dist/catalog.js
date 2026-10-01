@@ -91,3 +91,102 @@ const VERIFIED_FILM_ASSETS=[
 for(const asset of VERIFIED_FILM_ASSETS){const event=window.ALOVE_CATALOG.find(e=>e.id===asset.id);if(event){event.image=asset.image;event.posterSource=asset.source;}}
 window.ALOVE_CATALOG.find(e=>e.id==="an-mang-karaoke").genre="Hài, Hồi hộp";
 window.ALOVE_CATALOG.find(e=>e.id==="an-mang-xem-hoan-hao").genre="Hài";
+
+// Concert poster sources; project event data remains as supplied by the group.
+const VERIFIED_CONCERT_ASSETS=[
+  {
+    "id": "tinh-ha-say-hi",
+    "image": "https://salt.tkbcdn.com/ts/ds/04/c4/d7/1588077ab74e3427e132431a3c7ff92e.jpeg",
+    "source": "https://ticketbox.vn/tinh-ha-say-hi-dem-3-26590",
+    "title": "Tinh Hà Say Hi Concert",
+    "edition": "Đêm 3 — 14.11.2026, VEC",
+    "reference": true,
+    "actualTitle": "Tinh Hà Say Hi Concert - Đêm 3",
+    "note": "Exact concert franchise; poster is the verified Đêm 3 edition, not an unspecified date.",
+    "caption": "Poster tham khảo: Đêm 3, 14/11/2026 tại VEC."
+  },
+  {
+    "id": "mat-nham-mat-mo",
+    "image": "https://salt.tkbcdn.com/ts/ds/cc/b1/6e/79414df0ff699d9c72b96ff78223ae68.jpeg",
+    "source": "https://ticketbox.vn/mat-nham-mat-mo-concert-26239",
+    "title": "Mắt Nhắm Mắt Mở Concert",
+    "edition": "01.08.2026, Nhà Thi Đấu Phú Thọ",
+    "reference": false,
+    "actualTitle": "MẮT NHẮM MẮT MỞ CONCERT",
+    "note": "Official artist membership and ticket terms identify DatVietVAC/Vie Channel as partner/organizer rather than the supplied Mắt Nhắm Mắt Mở Ent.",
+    "caption": "Poster Mắt Nhắm Mắt Mở Concert, 01/08/2026 tại Phú Thọ."
+  },
+  {
+    "id": "ve-ve-thanh-xuan",
+    "image": "https://media.phunumoi.net.vn/files/nguyenthihongnhung03/2026/03/12/concert-vvtx_poster-full_update-112820.jpg",
+    "source": "https://phunumoi.net.vn/cu-bat-tay-chan-dong-showbiz-giua-hoang-cong-cuong-ho-hoai-anh-va-vo-van-tam-tai-hien-ky-uc-am-nhac-cua-the-he-8x-9x-d338456.html",
+    "title": "Concert Vé Về Thanh Xuân",
+    "edition": "25.04.2026, Cung Điền kinh Mỹ Đình",
+    "reference": true,
+    "actualTitle": "Vé về thanh xuân",
+    "note": "Organizer matches Vi21 Media/HCC Productions; verified poster lineup includes Mỹ Linh, Lam Trường, Cẩm Ly, Phương Thanh, Bằng Kiều and others. Does not verify supplied Mỹ Tâm/Hà Anh Tuấn/Phan Mạnh Quỳnh lineup.",
+    "caption": "Poster Vé Về Thanh Xuân, 25/04/2026. Danh sách nghệ sĩ trên poster khác tài liệu nhóm."
+  },
+  {
+    "id": "ravolution-asot",
+    "image": "https://static.wixstatic.com/media/c1b317_2a4e158cc92545a9bc357f598dfaf425~mv2.jpg",
+    "source": "https://www.ravolution.asia/ravo10years",
+    "title": "Ravolution x A State of Trance (ASOT)",
+    "edition": "13.06.2026, Vạn Phúc City",
+    "reference": false,
+    "actualTitle": "RAVO 10 YEARS x A State Of Trance Vietnam",
+    "note": "Official full lineup poster visibly confirms Armin van Buuren and Ruben de Ronde.",
+    "caption": "Poster RAVO 10 YEARS × A State of Trance, 13/06/2026."
+  },
+  {
+    "id": "gai-home",
+    "image": "https://salt.tkbcdn.com/ts/ds/74/ca/18/173014220d7b30fb44d26955187b13e9.png",
+    "source": "https://blog.ticketbox.vn/posts/co-gi-dang-cho-cac-gai-con-tai-gai-home-concert-",
+    "title": "Gai Home Concert",
+    "edition": "26.04.2026, Vinhomes Ocean Park 3",
+    "reference": false,
+    "actualTitle": "GAI HOME CONCERT",
+    "note": "Official Ticketbox event title and location poster; YeaH1 and 1Production logos visible.",
+    "caption": "Poster tham khảo: Gai Home, 26/04/2026 tại Vinhomes Ocean Park 3."
+  },
+  {
+    "id": "chillies-lai-tu-dau",
+    "image": "https://media.faniesta.com/uploads/qr/bf19cb2e-6830-490c-a6fc-c47992e2c4ac-Heading%20banner%20%282%29.png",
+    "source": "https://ticket.1zone.vn/en/events/chillies-tour-lai-tu-dau",
+    "title": "CHILLIES - TOUR LẠI TỪ ĐẦU - HÀ NỘI",
+    "edition": "Tour Lại Từ Đầu 2026, Hà Nội 26–27/09/2026. Exact program title; organizer attribution in supplied data not verified.",
+    "caption": "Poster tham khảo: Tour Lại Từ Đầu, Hà Nội 26–27/09/2026."
+  },
+  {
+    "id": "mr-siro",
+    "image": "https://salt.tkbcdn.com/ts/ds/86/5b/d1/733e80b070369f828c0a0c933abb35bd.jpg",
+    "source": "https://ticketbox.vn/siro-fan-concert-ha-noi-25608",
+    "title": "Mr Siro - Fan Concert - Ai Cũng Giấu Trong Lòng Tảng Băng - Hà Nội",
+    "edition": "Hà Nội 2026 fan concert. Exact program title; supplied EGO Entertainment organizer not verified.",
+    "caption": "Poster tham khảo: Mr Siro Fan Concert — Hà Nội, 29/03/2026."
+  },
+  {
+    "id": "forestival",
+    "image": "https://salt.tkbcdn.com/ts/ds/1d/76/0a/92e5cd05b44a5c9b40f675b1b2e15153.jpg",
+    "source": "https://ticketbox.vn/forestival-2026-25844",
+    "title": "FORESTIVAL | CHIẾN BINH BÌNH MINH 2026",
+    "edition": "30/05/2026, Quảng trường Bình Minh, Ninh Bình. Exact year and brand; official lineup differs from supplied lineup.",
+    "caption": "Poster tham khảo: FORESTIVAL 2026, 30/05/2026. Lịch và nghệ sĩ trên poster khác tài liệu nhóm."
+  },
+  {
+    "id": "thanh-pho-mo-mang",
+    "image": "https://ntpmm.com/wp-content/uploads/2024/11/NTPMM-AUTUMN-2022.png.webp",
+    "source": "https://ntpmm.com/festival-journeys/ntpmm-autumn-2022/",
+    "title": "NTPMM AUTUMN 2022",
+    "edition": "REFERENCE CANDIDATE ONLY: Autumn 2022, 11/09/2022, Công viên Yên Sở. Supplied unspecific Mùa Thu edition and lineup not verified.",
+    "caption": "Poster tham khảo: Những Thành Phố Mơ Màng — Autumn 2022."
+  },
+  {
+    "id": "k-pulse",
+    "image": "https://thethaovanhoa.mediacdn.vn/thumb_w/1000/372676912336973824/2026/5/19/k-pulseupdate-poster0518-17791496217061016896440.jpg",
+    "source": "https://thethaovanhoa.vn/k-pulse-hanoi-2026-dai-nhac-hoi-k-pop-dau-tien-tai-ha-noi-chinh-thuc-khoi-dong-20260519071549494.htm",
+    "title": "K-PULSE HANOI 2026",
+    "caption": "Poster tham khảo: K-PULSE HANOI 2026, 06–07/06/2026 tại Mỹ Đình."
+  }
+];
+for(const asset of VERIFIED_CONCERT_ASSETS){const event=window.ALOVE_CATALOG.find(e=>e.id===asset.id);if(event){event.image=asset.image;event.posterSource=asset.source;event.posterCaption=asset.caption;}}

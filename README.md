@@ -52,3 +52,5 @@ Mã ALOVE10 là mã demo của bản trước, không nằm trong file. Bảng g
 - `dist/qrcode.js`: thư viện QR.
 - `serve.cjs`: máy chủ phát triển tại localhost.
 - `.openai/hosting.json`: cấu hình Sites cho thư mục tĩnh `dist`.
+
+Concert posters use public Ticketbox, organizer, and press image URLs. Sources and edition notes are stored in VERIFIED_CONCERT_ASSETS and shown in event details; older or other-location posters are explicitly labeled as reference images. Event names, dates, prices and lineups remain from the group document.
