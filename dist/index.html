@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="ALOVE — khám phá phim và concert, chọn lịch, chọn ghế và trải nghiệm đặt vé.">
+  <title>ALOVE — Phim & Concert</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23c6f36b'/%3E%3Cpath d='M8 30 20 8l12 22h-7l-5-10-5 10Z' fill='%2310150f'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script src="qrcode.js" defer></script><script src="app.js" defer></script>
+</head>
+<body>
+  <header class="header"><div class="header-inner">
+    <a class="logo" href="#discover" aria-label="ALOVE trang chủ">a<span>love</span><i></i></a>
+    <nav aria-label="Điều hướng chính"><a href="#discover" class="nav-link active" data-nav="discover">Khám phá</a><a href="#movies" class="nav-link" data-nav="movies">Phim</a><a href="#concerts" class="nav-link" data-nav="concerts">Concert</a></nav>
+    <div class="header-actions"><button class="text-btn" id="my-tickets">Vé của tôi <span id="ticket-count"></span></button><button class="account-btn" id="account-button">Đăng nhập</button></div>
+  </div></header>
+  <main id="main">
+    <section class="discovery" id="discovery">
+      <div class="intro"><div><p class="eyebrow">CINEMA. MUSIC. MOMENTS.</p><h1>Hẹn một trải nghiệm mới.</h1></div><span class="intro-note">Một tấm vé, nhiều cảm xúc.</span></div>
+      <div class="search-bar"><label class="search-input"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Tìm phim, concert, nghệ sĩ…" aria-label="Tìm kiếm sự kiện"></label><label class="filter"><span>Địa điểm</span><select id="city" aria-label="Lọc địa điểm"><option value="all">Tất cả địa điểm</option><option>TP. Hồ Chí Minh</option><option>Hà Nội</option></select></label><label class="filter"><span>Thời gian</span><select id="period" aria-label="Lọc thời gian"><option value="all">Tất cả thời gian</option><option value="week">7 ngày tới</option><option value="month">Tháng này</option></select></label></div>
+      <article class="feature"><div class="feature-copy"><div class="feature-tags"><span class="badge lime">PHIM NỔI BẬT</span><span class="rating">★ 8.5</span></div><p class="feature-kicker">DENIS VILLENEUVE</p><h2>DUNE<span>PART TWO</span></h2><p class="feature-description">Trở lại Arrakis. Bước vào hành trình giữa những cồn cát và một số phận vượt ngoài những vì sao.</p><div class="feature-meta"><span>Khoa học viễn tưởng</span><span>166 phút</span><span>T16</span></div><div class="feature-buttons"><button class="btn primary" data-detail="dune">Đặt vé ngay</button><button class="btn glass" data-trailer="dune"><span aria-hidden="true">▷</span> Xem trailer</button></div></div><img class="feature-image" src="https://image.tmdb.org/t/p/w500/6izwz7rsy95ARzTR3poZ8H6c5pp.jpg" alt="Poster Dune: Part Two" fetchpriority="high"><div class="feature-side">THE BIG SCREEN EXPERIENCE</div></article>
+      <section class="catalog" aria-labelledby="catalog-title"><div class="section-heading"><div><p class="eyebrow">TÌM ĐÚNG GU CỦA BẠN</p><h2 id="catalog-title">Đang được yêu thích</h2></div><div class="tabs" role="group" aria-label="Loại sự kiện"><button class="tab active" data-type="all">Tất cả</button><button class="tab" data-type="movie">Phim</button><button class="tab" data-type="concert">Concert</button></div></div><div class="genre-row"><label for="genre">Thể loại</label><select id="genre"><option value="all">Tất cả thể loại</option><option>Khoa học viễn tưởng</option><option>Hoạt hình</option><option>Live music</option><option>Acoustic</option></select><span id="results-count" aria-live="polite"></span></div><div class="event-grid" id="event-grid"></div><div class="empty hidden" id="no-results"><h3>Chưa tìm thấy sự kiện phù hợp</h3><p>Thử từ khóa khác hoặc bỏ bớt bộ lọc.</p><button class="btn secondary" id="reset-filter">Xóa bộ lọc</button></div></section>
+      <section class="bottom-banner"><span class="banner-symbol" aria-hidden="true">✳</span><div><p class="eyebrow">MỘT CHÚT ƯU ĐÃI, THÊM NHIỀU NIỀM VUI</p><h2>Buổi hẹn tiếp theo, để ALOVE lo.</h2><p>Nhập <strong>ALOVE10</strong> để giảm 10% cho đơn từ 100.000đ. Tối đa 50.000đ.</p></div><span class="coupon">ALOVE10</span></section>
+    </section>
+    <section class="hidden page-view" id="tickets-view"></section>
+    <section class="hidden page-view" id="account-view"></section>
+  </main>
+  <footer><a class="logo" href="#discover">a<span>love</span><i></i></a><p>Chạm vào những khoảnh khắc đáng nhớ.</p><span>Bản demo đồ án · Lịch diễn và thanh toán mô phỏng</span></footer>
+  <dialog id="modal"><div id="modal-content"></div></dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body></html>

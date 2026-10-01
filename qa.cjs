@@ -1,0 +1,38 @@
+const {chromium}=require('C:/Users/ADMIN/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+const assert=require('node:assert/strict');
+const path=require('node:path');
+(async()=>{
+ const browser=await chromium.launch({channel:'msedge',headless:true});
+ const context=await browser.newContext({viewport:{width:1440,height:1000}});
+ const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('http://127.0.0.1:4173',{waitUntil:'networkidle'});
+ assert.equal(await page.locator('.event-card').count(),5);
+ await page.locator('#search').fill('interstellar');assert.equal(await page.locator('.event-card').count(),1);
+ await page.locator('#search').fill('khong-co-su-kien');await page.locator('#reset-filter').click();
+ await page.screenshot({path:path.join(__dirname,'desktop.png'),fullPage:true});
+ await page.locator('#account-button').click();await page.locator('[data-auth=register]').click();
+ await page.locator('[name=name]').fill('Minh Anh');await page.locator('[name=email]').fill('qa@example.com');await page.locator('[name=password]').fill('DemoPass123');
+ await page.locator('#auth-form [type=submit]').click();await page.waitForFunction(()=>!document.querySelector('dialog').open);
+ await page.locator('[data-detail=dune]').first().click();await page.locator('#start-booking').click();
+ await page.locator('[data-seat=C3]').click();await page.locator('[data-seat=C4]').click();await page.locator('#go-checkout').click();
+ await page.locator('#coupon-input').fill('BADCODE');await page.locator('#coupon-form button').click();assert.match(await page.locator('#coupon-error').innerText(),/không hợp lệ/);
+ await page.locator('#coupon-input').fill('ALOVE10');await page.locator('#coupon-form button').click();assert.match(await page.locator('#pay-success').innerText(),/171\.000/);
+ await page.locator('#pay-fail').click();await page.waitForFunction(()=>JSON.parse(localStorage.getItem('alove-demo-v1')).orders.length===1);
+ assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('alove-demo-v1')).holds.length),1);
+ await page.locator('#pay-success').click();await page.locator('#view-new-ticket').waitFor();assert.equal(await page.locator('.success .qr svg').count(),1);
+ await page.locator('#view-new-ticket').click();assert.equal(await page.locator('.ticket-card').count(),1);assert.equal(await page.locator('.transaction-table tbody tr').count(),2);
+ const order=await page.evaluate(()=>JSON.parse(localStorage.getItem('alove-demo-v1')).orders.find(o=>o.status==='success'));assert.equal(order.total,171000);assert.deepEqual(order.seats,['C3','C4']);
+ await page.locator('[data-nav=discover]').click();await page.locator('[data-detail=dune]').first().click();await page.locator('#start-booking').click();assert.equal(await page.locator('[data-seat=C3]').isDisabled(),true);
+ await page.locator('[data-seat=C5]').click();await page.evaluate(()=>{const d=JSON.parse(localStorage.getItem('alove-demo-v1'));d.holds.forEach(h=>h.expiresAt=Date.now()-1);localStorage.setItem('alove-demo-v1',JSON.stringify(d));});await page.waitForFunction(()=>!document.querySelector('dialog').open);
+ await page.locator('[data-detail=dune]').first().click();await page.locator('#start-booking').click();assert.equal(await page.locator('[data-seat=C5]').isDisabled(),false);await page.locator('#close-modal').click();
+ await page.locator('#account-button').click();await page.locator('#logout').click();await page.locator('#account-button').click();await page.locator('[name=email]').fill('qa@example.com');await page.locator('[name=password]').fill('WrongPassword');await page.locator('#auth-form [type=submit]').click();await page.waitForFunction(()=>document.querySelector('#auth-error').textContent.includes('chưa đúng'));await page.locator('[name=password]').fill('DemoPass123');await page.locator('#auth-form [type=submit]').click();await page.waitForFunction(()=>!document.querySelector('dialog').open);
+ await page.reload();await page.locator('#my-tickets').click();assert.equal(await page.locator('.ticket-card').count(),1);
+ // Validate WebMCP registry, same-state effects, and input validation in a stubbed supported context.
+ const toolPage=await context.newPage();await toolPage.addInitScript(()=>{document.modelContext={registerTool(t){window.aloveTool=t;}};});await toolPage.goto('http://127.0.0.1:4173');
+ const result=await toolPage.evaluate(()=>window.aloveTool.execute({query:'Interstellar',type:'movie'}));assert.equal(result.resultCount,1);assert.equal(await toolPage.locator('.event-card').count(),1);
+ const invalid=await toolPage.evaluate(()=>{try{window.aloveTool.execute({query:123});return false;}catch{return true;}});assert.equal(invalid,true);
+ await page.locator('[data-nav=discover]').click();await page.setViewportSize({width:390,height:844});await page.screenshot({path:path.join(__dirname,'mobile.png'),fullPage:true});
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+ assert.deepEqual(errors,[]);console.log('PASS: filters, signup/login, coupon, failed payment/retry, QR, sold seats, expiry, persistent tickets, mobile overflow, WebMCP valid/invalid state, no runtime errors.');
+ await browser.close();
+})().catch(e=>{console.error(e);process.exit(1);});
