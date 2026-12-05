@@ -1,0 +1,27 @@
+# Free preview only. PostgreSQL is provided separately by Neon Free.
+# No Render database, paid disk, cron, or paid instance is provisioned.
+services:
+  - type: web
+    name: alove-preview
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci --ignore-scripts --no-audit --no-fund && npm run build
+    startCommand: node scripts/cloud-start.cjs
+    healthCheckPath: /api/health
+    autoDeployTrigger: off
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: PAYMENT_PROVIDER
+        value: manual_bank_transfer
+      - key: SEED_DEMO
+        value: "false"
+      - key: HOLD_SECONDS
+        value: "300"

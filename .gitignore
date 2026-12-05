@@ -1,3 +1,11 @@
 desktop.png
 mobile.png
 .sites-runtime/
+node_modules/
+.env
+data/
+backups/
+test-results/
+
+.env.*.local
+*.jsonl

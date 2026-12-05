@@ -1,0 +1,4 @@
+'use strict';
+const {randomBytes}=require('node:crypto');const {PostgresDatabase,openPostgres}=require('../server/postgres.cjs');
+function postgresFixture(){const base=process.env.ALOVE_PG_TEST_URL;if(!base)throw Error('Cần ALOVE_PG_TEST_URL dành riêng cho test.');const schema='alove_test_'+randomBytes(10).toString('hex');const admin=new PostgresDatabase(base);admin.exec('CREATE SCHEMA '+schema);const url=new URL(base);url.searchParams.set('options','-c search_path='+schema);let db;try{db=openPostgres(url.href);}catch(e){admin.exec('DROP SCHEMA '+schema+' CASCADE');admin.close();throw e;}return {db,url:url.href,cleanup(){if(!/^alove_test_[a-f0-9]{20}$/.test(schema))throw Error('Unsafe test schema');try{admin.exec('DROP SCHEMA '+schema+' CASCADE');}finally{admin.close();}}};}
+module.exports={postgresFixture};

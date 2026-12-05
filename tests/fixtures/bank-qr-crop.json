@@ -1,0 +1,13 @@
+{
+  "sourceSha256": "4fee8ead6d2175c8facefa6588ea5dafdef86e43c6f99f76bec1bde013912064",
+  "cropSha256": "7a5666f9d966572a03f90bbb3c0327b76a9732e197a60d4929bd9b4bfe907a0f",
+  "crop": {
+    "left": 347,
+    "top": 821,
+    "width": 476,
+    "height": 476
+  },
+  "quietZone": 64,
+  "decodedSameAsOriginal": true,
+  "decoder": "jsqr 1.4.0 (Apache-2.0)"
+}

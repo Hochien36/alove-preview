@@ -1,0 +1,10 @@
+CREATE TABLE concessions(id TEXT PRIMARY KEY,venue_id TEXT NOT NULL REFERENCES venues(id),name TEXT NOT NULL,description TEXT NOT NULL,kind TEXT NOT NULL CHECK(kind IN ('popcorn','drink','combo')),price INTEGER NOT NULL CHECK(price>0),stock INTEGER NOT NULL CHECK(stock>=0),active INTEGER NOT NULL DEFAULT 1,is_sample INTEGER NOT NULL DEFAULT 1);
+ALTER TABLE orders ADD COLUMN addons_total INTEGER NOT NULL DEFAULT 0 CHECK(addons_total>=0);
+CREATE TABLE order_concessions(order_id TEXT NOT NULL REFERENCES orders(id),product_id TEXT NOT NULL REFERENCES concessions(id),name TEXT NOT NULL,kind TEXT NOT NULL,quantity INTEGER NOT NULL CHECK(quantity>0),unit_price INTEGER NOT NULL CHECK(unit_price>0),state TEXT NOT NULL CHECK(state IN ('held','sold','released','refunded')),expires_at INTEGER NOT NULL,PRIMARY KEY(order_id,product_id));
+CREATE TABLE concession_claims(id TEXT PRIMARY KEY,order_id TEXT NOT NULL UNIQUE REFERENCES orders(id),token TEXT NOT NULL UNIQUE,status TEXT NOT NULL DEFAULT 'ready' CHECK(status IN ('ready','collected','cancelled')),created_at INTEGER NOT NULL,collected_at INTEGER,collected_by TEXT REFERENCES users(id));
+CREATE INDEX concession_holds_expiry ON order_concessions(state,expires_at);
+CREATE TABLE u22_requests(id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id),full_name TEXT NOT NULL,birth_date TEXT NOT NULL,note TEXT NOT NULL,proof BLOB,proof_mime TEXT,proof_hash TEXT NOT NULL,status TEXT NOT NULL CHECK(status IN ('pending','approved','rejected','revoked')),submitted_at INTEGER NOT NULL,reviewed_at INTEGER,reviewed_by TEXT REFERENCES users(id),review_note TEXT,valid_until INTEGER NOT NULL,idempotency_key TEXT NOT NULL,request_hash TEXT NOT NULL,UNIQUE(user_id,idempotency_key));
+CREATE UNIQUE INDEX one_pending_u22_per_user ON u22_requests(user_id) WHERE status='pending';
+ALTER TABLE users ADD COLUMN u22_valid_until INTEGER;
+ALTER TABLE users ADD COLUMN u22_request_id TEXT REFERENCES u22_requests(id);
+CREATE INDEX u22_user_history ON u22_requests(user_id,submitted_at);
