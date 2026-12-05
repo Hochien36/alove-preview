@@ -179,3 +179,5 @@ Tạo quản trị ban đầu; nhập/xác nhận dữ liệu lịch, địa đi
 - Browser trên PostgreSQL: **35 nhóm kiểm tra**, không có lỗi JavaScript. Luồng khôi phục thực hiện từ giao diện điện thoại → quản trị cấp link → xóa token khỏi URL → nhập lại không khớp → đặt mật khẩu → đăng nhập lại → từ chối dùng lại link.
 - `node scripts/check.cjs` và `node scripts/build.cjs`: đạt, 32 tài nguyên. Báo cáo cục bộ trong test-results/recovery-*.
 - Không gửi email và không thay mật khẩu tài khoản thật trong kiểm thử.
+
+Kiểm tra online sau triển khai commit `2584a42`: Render báo Live; 3 nhóm kiểm tra HTTPS trên Neon đạt (yêu cầu chung không dò email; phân quyền/nhập lại mật khẩu quản trị/cấp token hash; reset đồng thời/phiên cũ/mật khẩu mới). Tạo và dọn đúng hai tài khoản fixture; số người dùng trước/sau đều 4, không đổi mật khẩu tài khoản thật. Giao diện quản trị online đã hiển thị mục Khôi phục mật khẩu. Báo cáo riêng: `test-results/password-recovery-live.json`.
