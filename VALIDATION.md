@@ -172,3 +172,10 @@ Tạo quản trị ban đầu; nhập/xác nhận dữ liệu lịch, địa đi
 - Chưa thử tải lớn, audit bảo mật độc lập, nhiều máy chủ, phục hồi sau mất điện, nhiều đợt hoàn/hoàn từng vé hoặc bán lượt Blind Box bằng tiền thật.
 - Chưa nhập lịch/địa điểm/quà được chủ sở hữu xác nhận để kinh doanh bên ngoài: dữ liệu seed ghi rõ thử nghiệm.
 - Chưa đưa lên internet, không đăng ký tên miền/hosting, không billing/trial yêu cầu thẻ. Chi phí tiềm năng sau này: máy chủ/domain/lưu trữ/backup/email/SMS/cổng thanh toán. Không cam kết free tier tồn tại vĩnh viễn.
+
+## Quên mật khẩu — 05/12/2026
+
+- `node --test tests/*.test.cjs` với PostgreSQL cục bộ: **85/85**, không bỏ qua. SQLite và PostgreSQL đều kiểm tra yêu cầu trùng, phản hồi chống dò email, nhập lại mật khẩu quản trị, xác minh chủ tài khoản, token chỉ lưu hash, hết hạn/thu hồi/tài khoản khóa, hai lần reset đồng thời chỉ một thành công, xóa phiên cũ, đăng nhập mật khẩu mới, quyền/Origin/CSRF/rate limit.
+- Browser trên PostgreSQL: **35 nhóm kiểm tra**, không có lỗi JavaScript. Luồng khôi phục thực hiện từ giao diện điện thoại → quản trị cấp link → xóa token khỏi URL → nhập lại không khớp → đặt mật khẩu → đăng nhập lại → từ chối dùng lại link.
+- `node scripts/check.cjs` và `node scripts/build.cjs`: đạt, 32 tài nguyên. Báo cáo cục bộ trong test-results/recovery-*.
+- Không gửi email và không thay mật khẩu tài khoản thật trong kiểm thử.

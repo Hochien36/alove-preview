@@ -40,3 +40,5 @@ Mở http://127.0.0.1:4173. Admin hỏi email và mật khẩu do người vận
 Seed chỉ cung cấp lịch/quà thử nghiệm được ghi rõ. Không chuyển tiền thật cho lịch thử nghiệm. Thanh toán/hoàn là người vận hành kiểm tra và chuyển khoản thủ công; nút khách báo chuyển khoản không tự phát vé. Database lưu ở data/alove.sqlite. Nhiều thiết bị phải cùng kết nối một server; mỗi máy chạy localhost riêng sẽ có dữ liệu riêng.
 
 Bản đầy đủ cần Node đang chạy; chỉ đưa dist lên hosting tĩnh sẽ không có backend. Bản online Free đã được triển khai như ghi ở đầu tài liệu; bản localhost cũ vẫn dùng database riêng.
+
+Khôi phục mật khẩu: nút **Quên mật khẩu?** ở đăng nhập, yêu cầu được quản trị xác minh và cấp liên kết dùng một lần trong 30 phút. Chưa gửi email tự động. Xem quy trình và khôi phục quản trị khẩn cấp trong OPERATIONS.md.

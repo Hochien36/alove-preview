@@ -11,6 +11,7 @@ function overview(d,entity,table,columns,q){
  if(entity==='credits')state="CASE WHEN revoked_at IS NOT NULL THEN 'revoked' WHEN remaining=0 THEN 'exhausted' WHEN source_order_id IS NOT NULL AND COALESCE((SELECT status FROM orders WHERE id=box_credits.source_order_id),'')!='paid' THEN 'blocked' ELSE 'available' END";
  if(entity==='vouchers')state=`CASE WHEN status IN ('used','revoked') THEN status WHEN expires_at<=${clock} THEN 'expired' WHEN ${giftBlocked('vouchers.user_gift_id')} OR EXISTS(SELECT 1 FROM collection_awards a,json_each(a.source_gifts) x WHERE a.id=vouchers.collection_award_id AND ${giftBlocked('x.value')}) THEN 'blocked' ELSE status END`;
  if(entity==='redemptions')state=`CASE WHEN revoked_at IS NOT NULL THEN 'revoked' WHEN status='redeemed' THEN status WHEN expires_at IS NOT NULL AND expires_at<=${clock} THEN 'expired' WHEN ${giftBlocked('user_gifts.id')} THEN 'blocked' ELSE status END`;
+ if(entity==='recovery')state=`CASE WHEN status IN ('pending','link_issued') AND expires_at<=${clock} THEN 'expired' ELSE status END`;
  if(entity==='u22')state=`CASE WHEN status='approved' AND valid_until<=${clock} THEN 'expired' ELSE status END`;
  if(entity==='bankevents')state='outcome';
  if(entity==='assignments')state="'assigned'";

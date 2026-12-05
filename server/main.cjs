@@ -3,9 +3,10 @@ const http=require('node:http');const fs=require('node:fs');const path=require('
 const {openDb}=require('./db.cjs');const {domain}=require('./domain.cjs');const {adminService}=require('./admin.cjs');
 const {ensure,text,hashPassword,verifyPassword,digest,token}=require('./security.cjs');
 const {paymentConfig,bankWebhook}=require('./bank-webhook.cjs');
+const {passwordRecovery}=require('./password-recovery.cjs');
 const {manualBankProvider}=require('./payment-provider.cjs');
 function createApp(options={}){
- const db=options.db||openDb();const origin=options.origin||process.env.PUBLIC_ORIGIN||process.env.RENDER_EXTERNAL_URL||'http://127.0.0.1:4173';const auto=paymentConfig(options,origin);const d=domain(db,{...options,paymentProvider:auto.provider,autoConfirmationConfigured:auto.enabled});const webhook=bankWebhook(d,auto);const admin=adminService(d);const payments=manualBankProvider(d);const secure=auto.enabled&&!options.payment?.allowInsecureLoopbackForTests?true:options.secure??(process.env.COOKIE_SECURE==='true'||process.env.RENDER==='true');
+ const db=options.db||openDb();const origin=options.origin||process.env.PUBLIC_ORIGIN||process.env.RENDER_EXTERNAL_URL||'http://127.0.0.1:4173';const auto=paymentConfig(options,origin);const d=domain(db,{...options,paymentProvider:auto.provider,autoConfirmationConfigured:auto.enabled});const webhook=bankWebhook(d,auto);const recovery=passwordRecovery(d,origin);const admin=adminService(d);const payments=manualBankProvider(d);const secure=auto.enabled&&!options.payment?.allowInsecureLoopbackForTests?true:options.secure??(process.env.COOKIE_SECURE==='true'||process.env.RENDER==='true');
  const ttl=Number(process.env.SESSION_HOURS||12)*3600000;ensure(Number.isFinite(ttl)&&ttl>0&&ttl<=7*86400000,500,'SESSION_HOURS không hợp lệ.');
  const publicUser=u=>u?{id:u.id,name:u.name,email:u.email,role:u.role,verifiedU22:d.u22.eligible(u.id),u22ValidUntil:d.one('SELECT u22_valid_until FROM users WHERE id=?',u.id)?.u22_valid_until||null}:null;
  const cookie=(value,age)=>`alove_session=${value}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${age}${secure?'; Secure':''}`;
@@ -19,6 +20,9 @@ function createApp(options={}){
   if(p==='/api/webhooks/sepay'){ensure(method==='POST',405,'Webhook chỉ nhận POST.');webhook.authenticate(req.headers.authorization);rate('webhook:'+req.socket.remoteAddress,600,60000);ensure((req.headers['content-type']||'').startsWith('application/json'),415,'Webhook cần JSON.');const result=webhook.receive(await body(req,32768));res.statusCode=201;return result;}
   if(unsafe){ensure(req.headers.origin===origin,403,'Nguồn yêu cầu không hợp lệ. Kiểm tra PUBLIC_ORIGIN.');ensure((req.headers['content-type']||'').startsWith('application/json'),415,'Yêu cầu cần JSON.');if(u)ensure(req.headers['x-csrf-token']===u.csrf,403,'Phiên bảo vệ đã thay đổi. Hãy tải lại trang.');}
   const b=unsafe?await body(req,p==='/api/u22/requests'?3*1024*1024:262144):{};ensure(b&&typeof b==='object'&&!Array.isArray(b),400,'Nội dung yêu cầu phải là đối tượng JSON.');let m;
+  if(method==='POST'&&p==='/api/password-recovery'){const email=text(b.email,'Email',120).toLowerCase();ensure(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email),400,'Email không hợp lệ.');rate('recovery-ip:'+req.socket.remoteAddress,30,3600000);rate('recovery-email:'+digest(email),6,3600000);return recovery.request(email);}
+  if(method==='POST'&&p==='/api/password-reset/inspect'){rate('reset-inspect:'+req.socket.remoteAddress,60,900000);return recovery.inspect(b.token);}
+  if(method==='POST'&&p==='/api/password-reset'){rate('password-reset:'+req.socket.remoteAddress,20,900000);const result=await recovery.reset(b);if(u)d.run('DELETE FROM sessions WHERE token_hash=?',u.token_hash);res.setHeader('Set-Cookie',cookie('',0));return result;}
   if(method==='GET'&&p==='/api/session')return {user:publicUser(u),csrf:u?.csrf||null};
   if(method==='GET'&&p==='/api/health')return {ok:true,database:db.kind||'sqlite',paymentProvider:auto.provider,autoConfirmationConfigured:auto.enabled};
   if(method==='GET'&&p==='/api/config')return d.settings();
@@ -57,6 +61,8 @@ function createApp(options={}){
   if(method==='POST'&&p==='/api/staff/checkin'){rate('scan:'+u.id,300,60000);return d.checkin(u,b);}
   if(method==='POST'&&p==='/api/staff/concessions/collect'){rate('pickup:'+u.id,100,60000);return d.concessions.collect(u,b);}
   if(method==='POST'&&p==='/api/staff/concessions/lookup')return d.concessions.lookup(u,b);
+  if(method==='GET'&&(m=p.match(/^\/api\/admin\/recovery\/([^/]+)$/)))return recovery.details(u,m[1]);
+  if(method==='POST'&&(m=p.match(/^\/api\/admin\/recovery\/([^/]+)\/review$/))){rate('recovery-review:'+u.id,12,900000);return recovery.review(u,m[1],b);}
   if(method==='GET'&&p==='/api/admin/stats')return d.tx(()=>{d.expire();return admin.stats();});
   if(method==='GET'&&p==='/api/admin/schema')return {schemas:admin.schemas};
   if(method==='GET'&&(m=p.match(/^\/api\/admin\/u22\/([^/]+)$/))){const request=d.one('SELECT * FROM u22_requests WHERE id=?',m[1]);ensure(request,404,'Không tìm thấy yêu cầu.');return d.u22.publicRequest(request);}

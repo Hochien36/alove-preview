@@ -178,12 +178,26 @@ API/storage test dùng database tạm. Browser test dùng cổng 4187/database t
 - `dist/app.js`: renderer danh mục/banner cũ; `dist/live.js`: gọi API; `dist/admin.js`: quản trị; `dist/live.css`: bổ sung thiết kế cũ. WebMCP tìm sự kiện được giữ khi trình duyệt hỗ trợ.
 - `scripts/manage.cjs`: migrate/seed/admin/backup/restore. `tests/`: API, storage, nhiều tiến trình, browser. `legacy/`: bản demo cũ.
 
-Email, OTP, Google/Apple và cổng thanh toán chưa cấu hình; không giả vờ gửi email/thu tiền. Placeholder trong `.env.example`; điền biến không tự bật tích hợp. Quên mật khẩu hiện cần người vận hành hỗ trợ cục bộ, chưa có tự khôi phục qua email.
+Email, OTP, Google/Apple và cổng thanh toán chưa cấu hình; không giả vờ gửi email/thu tiền. Placeholder trong `.env.example`; điền biến không tự bật tích hợp. Quên mật khẩu có yêu cầu qua web và quản trị cấp liên kết riêng sau khi xác minh; chưa có gửi email tự động.
 
-Chưa triển khai online. `.openai/hosting.json` là cấu hình hosting tĩnh của bản demo: chỉ đưa `dist` lên hosting tĩnh không chạy được backend/database. Bản đầy đủ cần tiến trình Node và ổ lưu bền vững. Tên miền, máy chủ online, backup, email/SMS, cổng thanh toán có thể phát sinh phí/thay giới hạn; chỉ xem xét khi chủ dự án yêu cầu, không coi free tier là miễn phí mãi.
+Đã có bản preview Render + Neon; xem DEPLOY-FREE.md. `.openai/hosting.json` là cấu hình hosting tĩnh của bản demo: chỉ đưa `dist` lên hosting tĩnh không chạy được backend/database. Bản đầy đủ cần tiến trình Node và ổ lưu bền vững. Tên miền, máy chủ online, backup, email/SMS, cổng thanh toán có thể phát sinh phí/thay giới hạn; chỉ xem xét khi chủ dự án yêu cầu, không coi free tier là miễn phí mãi.
 
 ## Nguồn
 
 Giữ credit poster/trailer trong `dist/catalog.js` và `legacy/README-demo.md`; tài nguyên thuộc chủ sở hữu tương ứng. QR vé dùng `qrcode-generator` 1.4.4/MIT có sẵn, không vẽ lại QR ngân hàng bằng thư viện đó.
 
 Tài liệu chính thức: [Node.js SQLite](https://nodejs.org/docs/latest-v24.x/api/sqlite.html), [Node.js crypto/scrypt](https://nodejs.org/docs/latest-v24.x/api/crypto.html), [SQLite transactions](https://www.sqlite.org/lang_transaction.html), [VietQR.io: tạo QR offline và vector tham khảo](https://www.vietqr.io/danh-sach-api/link-tao-ma-nhanh/api-tao-ma-qr). Transaction trong hệ thống đồng bộ, không có mạng/await giữa BEGIN và COMMIT. Test QR dùng jsQR 1.4.0 (Apache-2.0) vendored trong `tests/vendor/`, kèm license; chỉ phục vụ kiểm thử, không chạy trong web. Browser test giải mã PNG cần `pngjs` miễn phí có sẵn trong runtime hiện tại, hoặc đặt `ALOVE_PNGJS_PATH` trên máy khác. Không gọi API VietQR bên ngoài khi vận hành.
+
+## Khôi phục mật khẩu
+
+Khách bấm **Đăng nhập → Quên mật khẩu?**, nhập email. Server luôn trả thông báo giống nhau để tránh dò tài khoản. Yêu cầu tồn tại 24 giờ, gửi lặp không tạo nhiều yêu cầu đang mở.
+
+Quản trị vào **Khôi phục mật khẩu**, tìm email, xác minh người yêu cầu qua email đã đăng ký hoặc kênh tin cậy có sẵn. Biết địa chỉ email không đủ để xác minh. Nhập lại mật khẩu quản trị, ghi chú và xác nhận đã kiểm tra chủ tài khoản, rồi cấp liên kết. Liên kết chỉ hiển thị một lần, gửi riêng cho đúng chủ tài khoản. Có thể thu hồi trước khi dùng. Không ghi liên kết vào nhật ký hoặc chat công khai.
+
+Liên kết ngẫu nhiên 256 bit, database chỉ lưu SHA-256, hết hạn sau 30 phút, chỉ dùng được một lần. Token nằm trong fragment URL và được xóa khỏi thanh địa chỉ khi mở trang. Đặt mật khẩu mới 12–128 ký tự sẽ hủy mọi phiên đăng nhập cũ. Yêu cầu có trạng thái chờ xác minh/đã cấp/đã đặt lại/từ chối/hết hạn và có nhật ký xử lý.
+
+Nếu quản trị duy nhất quên mật khẩu, chạy ` .\alove.cmd cloud-admin hochien230905@gmail.com ` trong thư mục dự án đã có `.env.cloud.local`; nhập mật khẩu mới ở lời nhắc ẩn. Với SQLite cục bộ dùng ` .\alove.cmd admin EMAIL `. Không nhập mật khẩu thành lệnh PowerShell, không gửi bí mật vào chat.
+
+Chưa tích hợp gửi email. Luồng hiện tại cần quản trị xác minh và chuyển liên kết thủ công; không báo đã gửi email. Dịch vụ gửi email qua HTTPS có thể bổ sung sau khi chủ dự án yêu cầu và đánh giá giới hạn/chi phí. Không cấu hình SMTP hoặc tài khoản dịch vụ ngoài trong thay đổi này. Backup chuyển dữ liệu JSONL hiện không xuất phiên đăng nhập, giới hạn thử hoặc yêu cầu/token khôi phục; sau khôi phục backup khách cần yêu cầu mới. Backup SQLite nguyên file chứa các bảng này nên phải giữ riêng và bảo vệ file backup.
+
+Migration SQLite 007 tương ứng PostgreSQL 002. Không sửa baseline PostgreSQL 001 đã áp dụng; generator chỉ dựng lại SQLite 001–006.

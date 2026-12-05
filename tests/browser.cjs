@@ -35,6 +35,7 @@ let playwright;try{playwright=require(process.env.ALOVE_PLAYWRIGHT_PATH||'playwr
   await require('./admin-orders-browser.cjs')({db,admin,browser,origin,log});
   await require('./admin-all-browser.cjs')({admin,browser,origin,log});
   await require('./bank-webhook-browser.cjs')({browser,log});
+  await require('./password-recovery-browser.cjs')({db,admin,browser,origin,log});
   assert.deepEqual(errors,[]);log('No browser JavaScript errors');
  }finally{fs.writeFileSync('test-results/browser-report.json',JSON.stringify({checks,errors},null,2));await browser.close();await new Promise(r=>app.server.close(r));db.close();pgFixture?.cleanup();fs.rmSync(dir,{recursive:true,force:true});}
 })().catch(e=>{console.error(e);process.exitCode=1;});
