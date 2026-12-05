@@ -181,3 +181,9 @@ Tạo quản trị ban đầu; nhập/xác nhận dữ liệu lịch, địa đi
 - Không gửi email và không thay mật khẩu tài khoản thật trong kiểm thử.
 
 Kiểm tra online sau triển khai commit `2584a42`: Render báo Live; 3 nhóm kiểm tra HTTPS trên Neon đạt (yêu cầu chung không dò email; phân quyền/nhập lại mật khẩu quản trị/cấp token hash; reset đồng thời/phiên cũ/mật khẩu mới). Tạo và dọn đúng hai tài khoản fixture; số người dùng trước/sau đều 4, không đổi mật khẩu tài khoản thật. Giao diện quản trị online đã hiển thị mục Khôi phục mật khẩu. Báo cáo riêng: `test-results/password-recovery-live.json`.
+
+## Kiểm tra email đăng ký — 05/12/2026
+
+Theo yêu cầu mới, quên mật khẩu báo rõ email chưa đăng ký (404), tài khoản khóa (403); đăng nhập báo riêng email chưa đăng ký, mật khẩu chưa đúng, tài khoản khóa (401), không tạo phiên khi lỗi. Email được trim và chuyển chữ thường. Giữ giới hạn IP/email và xác minh chủ tài khoản trước khi cấp link. Việc phân biệt email này thay thế phản hồi chung của bản 2584a42; không xác minh hộp thư Google. Backend SQLite + PostgreSQL: 85/85 đạt.
+
+Browser PostgreSQL: 35 nhóm đạt, không lỗi JavaScript; nhập email chưa đăng ký ở đăng nhập hiện lỗi rõ, email có tài khoản nhưng sai mật khẩu hiện thông báo mật khẩu, quên mật khẩu từ chối email chưa đăng ký ngay trong form và chấp nhận email viết hoa. Build/check đạt.

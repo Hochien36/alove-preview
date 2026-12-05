@@ -190,7 +190,7 @@ Tài liệu chính thức: [Node.js SQLite](https://nodejs.org/docs/latest-v24.x
 
 ## Khôi phục mật khẩu
 
-Khách bấm **Đăng nhập → Quên mật khẩu?**, nhập email. Server luôn trả thông báo giống nhau để tránh dò tài khoản. Yêu cầu tồn tại 24 giờ, gửi lặp không tạo nhiều yêu cầu đang mở.
+Khách bấm **Đăng nhập → Quên mật khẩu?**, nhập email. Server kiểm tra email đã đăng ký trong database Alove, không phân biệt hoa/thường và bỏ khoảng trắng hai đầu. Email chưa có trả 404 với thông báo chưa đăng ký; tài khoản bị khóa trả 403 và không tạo yêu cầu. Đăng nhập cũng báo email chưa đăng ký, phân biệt mật khẩu chưa đúng hoặc tài khoản khóa; chỉ cấp phiên khi toàn bộ kiểm tra thành công. Đây là kiểm tra tài khoản Alove, không xác minh hộp thư Gmail tồn tại ở Google. Phản hồi phân biệt có thể tiết lộ email đã đăng ký; giữ giới hạn theo IP/email để hạn chế tra cứu hàng loạt. Yêu cầu tồn tại 24 giờ, gửi lặp không tạo nhiều yêu cầu đang mở.
 
 Quản trị vào **Khôi phục mật khẩu**, tìm email, xác minh người yêu cầu qua email đã đăng ký hoặc kênh tin cậy có sẵn. Biết địa chỉ email không đủ để xác minh. Nhập lại mật khẩu quản trị, ghi chú và xác nhận đã kiểm tra chủ tài khoản, rồi cấp liên kết. Liên kết chỉ hiển thị một lần, gửi riêng cho đúng chủ tài khoản. Có thể thu hồi trước khi dùng. Không ghi liên kết vào nhật ký hoặc chat công khai.
 
