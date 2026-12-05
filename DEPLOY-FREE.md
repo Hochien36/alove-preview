@@ -1,5 +1,16 @@
 # Alove trên Render Free + Neon Free
 
+## Bản đã triển khai ngày 05/12/2026
+
+- Website: **https://alove-preview.onrender.com**.
+- Render: [alove-preview](https://dashboard.render.com/web/srv-dc9thodg1s2s739tkr80), Node 24, **Free $0/tháng**, Singapore, deploy ứng dụng commit `f1a0436`, auto-deploy Off.
+- Neon: [alove-preview](https://console.neon.tech/app/projects/sparkling-recipe-51084458), **Free**, Singapore, branch `production`, PostgreSQL **18** (mặc định onboarding của tài khoản; schema và luồng thực đã chạy được).
+- Mã nguồn: [Hochien36/alove-preview](https://github.com/Hochien36/alove-preview/tree/codex/render-neon-free), repository **riêng tư**.
+- Đã nhập snapshot: 2 người dùng, 5 đơn, 3 vé; giữ source SQLite và có bản backup cloud sau khi kiểm tra. Tài khoản/mật khẩu hash cũ được giữ, phiên đăng nhập phải tạo lại trên URL mới. Không tạo mật khẩu quản trị công khai.
+- Đã chạy 7 nhóm kiểm tra qua HTTPS/Neon thật với tài khoản fixture có mật khẩu ngẫu nhiên: đăng ký/phân quyền, U22, tranh ghế, bắp nước, đối soát thủ công lặp, hoàn yêu cầu/từ chối, soát vé đồng thời, nhận đồ một lần, Blind Box lặp và bảng quản trị. Không chuyển tiền thật. Đã dọn fixture và hoàn lại tồn kho thử, số người dùng/đơn/vé quay về 2/5/3.
+
+Các hướng dẫn bên dưới mô tả cách tạo lại/khôi phục. Không chạy lại import vào database hiện có. Đừng đưa URL database hoặc khóa vào chat/git. Thanh toán tự động chưa bật; tất cả lịch hiện là thử nghiệm. Bản localhost cũ không tự đồng bộ với link online.
+
 Đây là cấu hình **chạy thử online**, không bảo đảm uptime/phản hồi tức thời để bán vé thật. Render Free ngủ sau 15 phút không có truy cập, có cold start và giới hạn tài nguyên. Neon Free có quota compute/lưu trữ; không mặc định free tier tồn tại mãi. Không mua tên miền, không tạo Render Postgres/disk có phí, không bật billing hoặc nhập thẻ. Nếu dashboard không cho tiếp tục ở gói Free, dừng để chủ tài khoản quyết định.
 
 ## Đã chuẩn bị

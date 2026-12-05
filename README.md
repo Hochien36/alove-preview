@@ -1,4 +1,6 @@
-# Alove — website phim/concert có backend cục bộ
+# Alove — website phim/concert có backend
+
+Bản thử online đã triển khai: **https://alove-preview.onrender.com** — Render Free + Neon Free (PostgreSQL 18), Singapore. Đăng nhập bằng tài khoản đã có ở snapshot chuyển dữ liệu. Dữ liệu phát sinh trên web online lưu ở Neon; bản SQLite localhost là bản riêng, không tự đồng bộ. Render Free có thể ngủ/cold start; đây là bản thử nghiệm, chưa phải hạ tầng bảo đảm uptime để kinh doanh thật.
 
 Đã chuyển từ demo lưu trên trình duyệt sang API Node.js + SQLite, giữ giao diện cũ. Có tài khoản/phân quyền, giữ ghế, chuyển khoản đối soát thủ công, vé QR, soát vé, quản trị, hoàn thủ công và Blind Box bằng lượt được cấp miễn phí.
 
@@ -37,4 +39,4 @@ Mở http://127.0.0.1:4173. Admin hỏi email và mật khẩu do người vận
 
 Seed chỉ cung cấp lịch/quà thử nghiệm được ghi rõ. Không chuyển tiền thật cho lịch thử nghiệm. Thanh toán/hoàn là người vận hành kiểm tra và chuyển khoản thủ công; nút khách báo chuyển khoản không tự phát vé. Database lưu ở data/alove.sqlite. Nhiều thiết bị phải cùng kết nối một server; mỗi máy chạy localhost riêng sẽ có dữ liệu riêng.
 
-Bản đầy đủ cần Node đang chạy; chỉ đưa dist lên hosting tĩnh sẽ không có backend. Không triển khai online hoặc đăng ký dịch vụ trong lần thay đổi này.
+Bản đầy đủ cần Node đang chạy; chỉ đưa dist lên hosting tĩnh sẽ không có backend. Bản online Free đã được triển khai như ghi ở đầu tài liệu; bản localhost cũ vẫn dùng database riêng.

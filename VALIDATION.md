@@ -1,5 +1,15 @@
 # Kết quả bàn giao Alove — 05/12/2026
 
+## Đã triển khai thực lên Render Free + Neon Free
+
+URL **https://alove-preview.onrender.com** đã mở được trên trình duyệt; Render báo Live, compute Free $0/tháng, Singapore. Neon project `alove-preview` hiển thị Free, Singapore, PostgreSQL 18. Repository GitHub riêng tư `Hochien36/alove-preview`, nhánh `codex/render-neon-free`. Không nhập thẻ, không nâng gói hoặc tạo disk/database trả phí. Webhook tự động vẫn chưa cấu hình.
+
+Đã nhập backup SQLite nhất quán sang Neon cùng transaction, bảo toàn 2 tài khoản, 5 đơn, 3 vé và các dữ liệu liên quan. `/api/health` qua HTTPS trả `database:postgres`, `paymentProvider:manual_bank_transfer`, `autoConfirmationConfigured:false`. Đã kiểm tra website/catalog và 4 ảnh bắp/nước truy cập được.
+
+**7 nhóm kiểm tra trên hạ tầng online thật đã đạt:** đăng ký/đăng nhập và Secure cookie; chặn khách vào quản trị/đơn người khác; nộp và duyệt hồ sơ U22 fixture; tính vé U22 + combo và hai client tranh một ghế; khách báo chuyển khoản chưa có vé, admin xác nhận lặp chỉ có một vé/phiếu; yêu cầu hoàn rồi từ chối, phân công và hai lần check-in đồng thời chỉ một thành công, bàn giao đồ một lần; mở Blind Box cùng key không trừ/thưởng lặp và các danh sách quản trị đọc được. Dữ liệu fixture có mật khẩu ngẫu nhiên, chỉ dùng lịch thử nghiệm, không chuyển tiền hoặc hoàn tiền thật. Đã dọn fixture và bù lại tồn kho thử nghiệm, xác nhận số người dùng/đơn/vé trở về **2/5/3**. Báo cáo cục bộ: `test-results/cloud-live-report.json`.
+
+Đã tạo backup JSONL cloud sau deploy trong `backups/`, không đưa lên git; đã dừng PostgreSQL cục bộ dùng kiểm thử, website online không phụ thuộc máy này. Kiểm thử 73 backend/34 browser trên PostgreSQL cục bộ ở mục dưới vẫn được giữ. Chưa thử tải lớn, camera/điện thoại vật lý, mất điện hoặc khôi phục lên một Neon branch thật khác; chưa có lịch sao lưu tự động. Render Free có sleep/cold start, Neon có quota, không cam kết vận hành liên tục hoặc miễn phí mãi.
+
 ## Chuẩn bị Render Free + Neon Free
 
 Đã bổ sung adapter PostgreSQL dùng chung nghiệp vụ, baseline migration tương đương SQLite 001–006, import/export có checksum và từ chối đích có dữ liệu, cấu hình Render Free, HTTPS origin/Secure cookie và startup từ chối dùng SQLite trên ổ tạm cloud. Không có mật khẩu quản trị mặc định hoặc khóa database trong mã nguồn. Thanh toán tự động vẫn tắt.
