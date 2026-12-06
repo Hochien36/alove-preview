@@ -205,3 +205,7 @@ Triển khai online commit `4f5cf47`: Render Live. Đã sao lưu trước seed; 
 Chỉ sửa frontend: một mục Quản trị cấp 1 ở sidebar trái; 24 chức năng và Cấu hình là cấp 2. Lưới desktop tỷ lệ 1:2; nội dung, thống kê, tìm kiếm/lọc ở bên phải. Có nhãn mục đang chọn, breadcrumb và aria-current. Trong trang quản trị ẩn menu phim/mua vé/ưu đãi và footer khách; logo vẫn về website. Mobile gộp một cột, menu thu gọn, tự đóng sau chọn chức năng. Không xóa tài khoản hoặc sửa database.
 
 Build/check đạt (36 assets). Browser SQLite hồi quy **36 nhóm đạt**, không lỗi JavaScript; đo nội dung/sidebar đúng tỷ lệ 2, duyệt mọi mục quản trị, thử tìm/lọc/trạng thái, mở/đóng menu mobile và kiểm tra không tràn ngang. Screenshot admin-layout-desktop.png và admin-layout-mobile.png.
+
+## Trang mặc định sau đăng nhập quản trị — 06/12/2026
+
+Đăng nhập tài khoản có role admin từ API sẽ mở thẳng #admin / Đơn hàng, ưu tiên trước callback mua vé/hồ sơ. Khi còn phiên hợp lệ, tải lại trang gốc hoặc #discover cũng vào giao diện quản trị. Liên kết đặt lại mật khẩu vẫn ưu tiên mở form reset. Khách hàng và nhân viên giữ luồng trước. Không lưu role trong localStorage hoặc đổi phân quyền backend. Build/check đạt (36 assets); browser SQLite **37 nhóm đạt**, không lỗi JavaScript, có kiểm tra login admin, reload trang gốc/#discover, bố cục sidebar, khách hàng và nhân viên.
