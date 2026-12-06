@@ -2,7 +2,7 @@
 const {DatabaseSync}=require('node:sqlite');
 const fs=require('node:fs');const path=require('node:path');const vm=require('node:vm');
 const {randomUUID}=require('node:crypto');
-const {isUpcomingMovie}=require('./event-policy.cjs');
+const {isUpcomingMovie,bookingClosed}=require('./event-policy.cjs');
 const {seedConcessions}=require('./concessions.cjs');
 function openDb(filename=process.env.DB_PATH||'./data/alove.sqlite'){
  if(arguments.length===0&&process.env.DATABASE_URL)return require('./postgres.cjs').openPostgres(process.env.DATABASE_URL);
@@ -17,7 +17,7 @@ function openDb(filename=process.env.DB_PATH||'./data/alove.sqlite'){
 function transaction(db,fn){db.exec('BEGIN IMMEDIATE');try{const result=fn();db.exec('COMMIT');return result;}catch(e){db.exec('ROLLBACK');throw e;}}
 function populateSchedules(db,now=Date.now(),kind='movie'){
  const isMovie=kind==='movie';
- const events=db.prepare('SELECT id,title,kind,data FROM events WHERE kind=? AND active=1 ORDER BY id').all(kind).filter(event=>!isUpcomingMovie(event));
+ const events=db.prepare('SELECT id,title,kind,data FROM events WHERE kind=? AND active=1 ORDER BY id').all(kind).filter(event=>!isUpcomingMovie(event,now)&&!bookingClosed(event,now));
  const venueId=isMovie?'sample-movies-venue':'sample-concerts-venue';
  db.prepare('INSERT OR IGNORE INTO venues(id,name,city,address) VALUES(?,?,?,?)').run(venueId,isMovie?'ALOVE Cinema — rạp giả lập':'ALOVE Live — địa điểm concert/show giả lập','TP. Hồ Chí Minh','Địa điểm thử nghiệm, không phải địa điểm kinh doanh thực tế');
  const localDay=new Date(now+7*3600000).toISOString().slice(0,10);

@@ -1,0 +1,118 @@
+[
+  {
+    "id": "real-zero-ad",
+    "title": "Khởi Nguyên Giáng Sinh",
+    "kind": "movie",
+    "genre": "Giật gân, Sử thi",
+    "duration": 115,
+    "age": "T16",
+    "releaseDate": "2026-12-11",
+    "releaseNote": "Suất chiếu sớm theo nguồn: 10/12/2026. Alove chưa mở bán trước ngày khởi chiếu.",
+    "status": "Sắp chiếu",
+    "city": "Hà Nội & Ninh Bình",
+    "image": "/assets/poster-upcoming-zero-ad.jpg",
+    "trailer": "https://www.youtube.com/watch?v=hnv8U5-hkXg",
+    "cast": "Deva Cassel, Sam Worthington, Ben Mendelsohn",
+    "director": "Alejandro Monteverde",
+    "description": "Một đôi vợ chồng trẻ tìm đường bảo vệ con mình trước cuộc truy sát của nhà vua. Hành trình đặt niềm tin và lòng can đảm của họ trước những lựa chọn khó khăn.",
+    "sourceName": "Galaxy Cinema",
+    "sourceUrl": "https://www.galaxycine.vn/dat-ve/zero-ad-the-birth-of-christ/",
+    "sourceCheckedAt": "2026-12-06"
+  },
+  {
+    "id": "real-kosmik-hanoi",
+    "title": "KOSMIK 2026: HOMECOMING — SpaceSpeakers",
+    "kind": "concert",
+    "genre": "Hip-hop, R&B",
+    "city": "Hà Nội",
+    "venue": "Trung tâm Triển lãm Việt Nam (VEC)",
+    "date": "2026-12-12",
+    "dateText": "18:00–23:00 · 12/12/2026",
+    "endsAt": 1797091200000,
+    "status": "Hết vé",
+    "bookingMode": "reference",
+    "image": "/assets/poster-kosmik.png",
+    "description": "SpaceSpeakers trở lại Hà Nội trong đêm nhạc kỷ niệm 15 năm. Nguồn bán vé đang báo hết vé tại thời điểm kiểm tra; Alove chỉ giới thiệu, không phát hành vé cho chương trình.",
+    "price": 800000,
+    "priceMax": 10000000,
+    "sourceUrl": "https://ticketbox.vn/kosmik-live-concert-2026-in-hanoi-26701",
+    "sourceName": "Ticketbox",
+    "sourceCheckedAt": "2026-12-06"
+  },
+  {
+    "id": "real-tung-duong-hanoi",
+    "title": "Tùng Dương — Bay Về Phía Mặt Trời",
+    "kind": "concert",
+    "genre": "Nhạc Việt, Live concert",
+    "city": "Hà Nội",
+    "venue": "Sân vận động Quốc gia Mỹ Đình",
+    "date": "2026-12-19",
+    "dateText": "19:30 · 19/12/2026",
+    "endsAt": 1797699599000,
+    "status": "Sắp diễn ra",
+    "image": "/assets/poster-tung-duong.webp",
+    "description": "Live concert của Tùng Dương tại Hà Nội, lịch công bố 19:30 ngày 19/12. Lịch đặt thử trên Alove dùng sơ đồ và giá mô phỏng, không có giá trị vào cửa sự kiện thật.",
+    "sourceUrl": "https://www.sunphuquocairways.com/vn/vi/explore/offers/thuong-ngoan-ky-quan-san-ve-vang-concert-tung-duong",
+    "sourceName": "Sun PhuQuoc Airways",
+    "sourceCheckedAt": "2026-12-06",
+    "posterCaption": "Lịch trải nghiệm trên Alove; không phải vé vào cửa chương trình thật.",
+    "concertZones": [
+      {
+        "tier": "standard",
+        "name": "GA · Khu đứng thử nghiệm",
+        "mode": "standing"
+      },
+      {
+        "tier": "vip",
+        "name": "VIP · Khu ngồi thử nghiệm",
+        "mode": "seated"
+      }
+    ]
+  },
+  {
+    "id": "real-anh-hung-co-lau",
+    "title": "Anh Hùng Cờ Lau — Đinh Bộ Lĩnh",
+    "kind": "concert",
+    "genre": "Thực cảnh, Nghệ thuật dân gian",
+    "city": "Ninh Bình",
+    "venue": "Sân khấu Thủy Đình · Phố Cổ Hoa Lư",
+    "dateText": "Tháng 12/2026 · Thứ 5–Chủ nhật, 20:45; riêng 19/12 và 31/12 lúc 19:30",
+    "endsAt": 1798736399000,
+    "status": "Lịch tháng 12",
+    "duration": 60,
+    "image": "/assets/poster-co-lau.webp",
+    "description": "Câu chuyện Đinh Bộ Lĩnh được kể qua âm nhạc, múa và võ thuật trên sân khấu thực cảnh. Lịch công bố tháng 12 được dẫn nguồn; vị trí và vé trên Alove chỉ dành cho trải nghiệm hệ thống.",
+    "sourceUrl": "https://anhhungcolau.vn/",
+    "sourceName": "Anh Hùng Cờ Lau",
+    "sourceCheckedAt": "2026-12-06",
+    "posterCaption": "Sơ đồ, sức chứa và giá Alove là mô phỏng, không phải vé vào cửa thật.",
+    "concertZones": [
+      {
+        "tier": "standard",
+        "name": "Khán đài thường · Mô phỏng",
+        "mode": "seated"
+      },
+      {
+        "tier": "vip",
+        "name": "Khán đài VIP · Mô phỏng",
+        "mode": "seated"
+      }
+    ]
+  },
+  {
+    "id": "real-khuc-hat-thien-nhien",
+    "title": "Khúc Hát Thiên Nhiên — Thung Nham",
+    "kind": "concert",
+    "genre": "Minishow, Thực cảnh",
+    "city": "Ninh Bình",
+    "venue": "Khu du lịch sinh thái Thung Nham",
+    "dateText": "Lịch định kỳ theo nguồn: nghỉ thứ 3; liên hệ Thung Nham xác nhận suất trong ngày",
+    "status": "Tham khảo lịch",
+    "bookingMode": "reference",
+    "description": "Hành trình nghệ thuật qua bốn trạm giữa cảnh quan Thung Nham. Chương trình được bao gồm trong vé tham quan theo nguồn; Alove không bán vé minishow riêng. Kiểm tra lại lịch tháng với khu du lịch trước khi đi.",
+    "sourceUrl": "https://thungnham.com/thung-nham-minishow-khuc-hat-thien-nhien/4/",
+    "sourceName": "Thung Nham",
+    "sourceCheckedAt": "2026-12-06",
+    "image": null
+  }
+]
