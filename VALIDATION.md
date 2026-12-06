@@ -209,3 +209,7 @@ Build/check đạt (36 assets). Browser SQLite hồi quy **36 nhóm đạt**, kh
 ## Trang mặc định sau đăng nhập quản trị — 06/12/2026
 
 Đăng nhập tài khoản có role admin từ API sẽ mở thẳng #admin / Đơn hàng, ưu tiên trước callback mua vé/hồ sơ. Khi còn phiên hợp lệ, tải lại trang gốc hoặc #discover cũng vào giao diện quản trị. Liên kết đặt lại mật khẩu vẫn ưu tiên mở form reset. Khách hàng và nhân viên giữ luồng trước. Không lưu role trong localStorage hoặc đổi phân quyền backend. Build/check đạt (36 assets); browser SQLite **37 nhóm đạt**, không lỗi JavaScript, có kiểm tra login admin, reload trang gốc/#discover, bố cục sidebar, khách hàng và nhân viên.
+
+## Nút tài khoản góc phải của admin — 06/12/2026
+
+Sửa liên kết account-button: role admin từ phiên API mở #admin, khách hàng tiếp tục mở hồ sơ #account, chưa đăng nhập mở form login. Thêm Đăng xuất vào menu quản trị, xóa phiên qua API và trở lại trang khách. Browser SQLite 38 nhóm đạt, không lỗi JavaScript: bấm nút ngay trong quản trị và từ trang phim đều vào đúng workspace; profile khách vẫn hoạt động; đăng xuất sidebar thành công. Build/check đạt. Không sửa database hoặc quyền backend.
