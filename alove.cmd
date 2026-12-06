@@ -14,6 +14,7 @@ if errorlevel 1 (
 )
 pushd "%~dp0"
 if "%~1"=="--version" goto version
+if "%~1"=="dev" goto dev
 if "%~1"=="start" goto start
 if "%~1"=="cloud-data" goto clouddata
 if "%~1"=="cloud-admin" goto cloudadmin
@@ -25,6 +26,9 @@ goto done
 goto done
 :clouddata
 "%ALOVE_NODE%" scripts\cloud-data.cjs %2 %3 %4
+goto done
+:dev
+"%ALOVE_NODE%" scripts\development.cjs
 goto done
 :start
 "%ALOVE_NODE%" serve.cjs

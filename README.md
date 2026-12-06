@@ -42,3 +42,11 @@ Seed chỉ cung cấp lịch/quà thử nghiệm được ghi rõ. Không chuy�
 Bản đầy đủ cần Node đang chạy; chỉ đưa dist lên hosting tĩnh sẽ không có backend. Bản online Free đã được triển khai như ghi ở đầu tài liệu; bản localhost cũ vẫn dùng database riêng.
 
 Khôi phục mật khẩu: nút **Quên mật khẩu?** ở đăng nhập, yêu cầu được quản trị xác minh và cấp liên kết dùng một lần trong 30 phút. Chưa gửi email tự động. Xem quy trình và khôi phục quản trị khẩn cấp trong OPERATIONS.md.
+
+## Kiểm thử lịch tuần, concert và ưu đãi
+
+Chạy ` .\alove.cmd dev ` rồi mở **http://127.0.0.1:4174**. Chế độ này tự tạo database riêng `data/alove-development.sqlite`, seed ba phim hư cấu và lịch hai tuần, không đọc `.env.cloud.local` hay đổi dữ liệu online. Đăng ký tài khoản thử → lọc phim → chọn ngày/suất → chọn vé → tạo đơn → **Giả lập thanh toán thành công** → vào Ưu đãi & AloVé để mở túi và dùng voucher. Không chuyển tiền thật. Cổng 4174 chỉ nghe loopback.
+
+Để bổ sung phim mẫu và lịch bảy ngày cho database đang vận hành: ` .\alove.cmd seed-experience `. Lệnh chỉ thêm ID/lịch mẫu chưa có, không xóa hoặc ghi đè bản ghi cũ. Các phim hư cấu có nhãn DỮ LIỆU MẪU.
+
+Bản online/production không có nút hoặc API thanh toán thử. Phải dùng xác nhận thanh toán thật qua cơ chế đã cấu hình để được tính đơn mua/lượt mở. Không dùng đơn giữ chỗ hoặc nút “Tôi đã chuyển khoản” để tính quyền lợi.

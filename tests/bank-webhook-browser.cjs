@@ -12,7 +12,7 @@ module.exports=async function({browser,log}){
   await page.locator('#register-button').click();await page.locator('#auth-form [name=name]').fill('Auto payment fixture');
   await page.locator('#auth-form [name=email]').fill('auto-pay-fixture@example.test');await page.locator('#auth-form [name=password]').fill('Auto-Payment-Fixture-Only!');
   await page.locator('#auth-form button.btn.primary').click();await page.waitForFunction(()=>!document.querySelector('#modal').open);
-  await page.locator('.buy-ticket[data-detail="trai-buon-nguoi"]').click();await page.locator('[data-show="sample-movie"]').click();
+  await page.locator('.buy-ticket[data-detail="trai-buon-nguoi"]').click();await page.locator('[data-date="'+new Date(db.prepare("SELECT starts_at FROM shows WHERE id='sample-movie'").get().starts_at+7*3600000).toISOString().slice(0,10)+'"]').click();await page.locator('[data-show="sample-movie"]').click();
   await page.locator('[data-seat="sample-cinema-A1"]').click();await page.locator('#create-order-btn').click();
   await page.locator('#refresh-auto-payment').waitFor();assert.equal(await page.locator('#report-transfer').count(),0);
   await page.locator('#refresh-auto-payment').click();await page.locator('#refresh-auto-payment').waitFor();

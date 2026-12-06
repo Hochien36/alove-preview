@@ -201,3 +201,17 @@ Nếu quản trị duy nhất quên mật khẩu, chạy ` .\alove.cmd cloud-adm
 Chưa tích hợp gửi email. Luồng hiện tại cần quản trị xác minh và chuyển liên kết thủ công; không báo đã gửi email. Dịch vụ gửi email qua HTTPS có thể bổ sung sau khi chủ dự án yêu cầu và đánh giá giới hạn/chi phí. Không cấu hình SMTP hoặc tài khoản dịch vụ ngoài trong thay đổi này. Backup chuyển dữ liệu JSONL hiện không xuất phiên đăng nhập, giới hạn thử hoặc yêu cầu/token khôi phục; sau khôi phục backup khách cần yêu cầu mới. Backup SQLite nguyên file chứa các bảng này nên phải giữ riêng và bảo vệ file backup.
 
 Migration SQLite 007 tương ứng PostgreSQL 002. Không sửa baseline PostgreSQL 001 đã áp dụng; generator chỉ dựng lại SQLite 001–006.
+
+## Lịch tuần, bộ lọc và concert — 06/12/2026
+
+Bộ lọc thời gian/địa điểm xét cùng một suất đang mở trong `scheduleSummary` từ API; không ghép ngày của suất ở thành phố này với địa điểm suất khác. Tìm kiếm không phân biệt dấu/hoa thường; đổi tab giữ tiêu chí đã chọn; Đặt lại xóa tiêu chí và đồng bộ hai ô địa điểm. Thời gian dùng mốc máy chủ và múi giờ UTC+7. Phim sắp chiếu vẫn khóa bán. Lịch chi tiết chọn từng ngày trong tuần thứ Hai–Chủ nhật, chuyển tuần được, ngày trống hiển thị rõ. Seed lịch phim hiện có mở bảy ngày tới; ba phim hư cấu có lịch 14 ngày. Không tự tạo vé thương mại hay xóa lịch cũ.
+
+Concert dùng `events.data.concertZones` nếu có, ví dụ `[{"tier":"standard","name":"GA","mode":"standing"},{"tier":"vip","name":"VIP","mode":"seated"}]`, và `stageLabel` cho tên sân khấu. Số lượng/giá/tồn thực lấy từ seats + prices + inventory của suất. Dữ liệu thiếu mô hình mặc định là khu ngồi; các phòng mẫu `sample-*` được định nghĩa GA đứng, VIP/VVIP ngồi và gắn nhãn mô phỏng. Mỗi vé đứng vẫn có một ID tồn kho nội bộ để tận dụng transaction/unique chống vượt sức chứa, không phải số ghế thực. Không đổi ID/nhãn ghế đã bán; không có bắp/nước/U22 cho concert. Có thể cập nhật `data` qua API quản trị; sơ đồ địa điểm thật cần chủ sự kiện cung cấp.
+
+Trailer nhận URL watch/youtu.be/embed/shorts/live; iframe có origin, playsinline, enablejsapi, referrerpolicy strict-origin-when-cross-origin. Server gửi cùng Referrer-Policy thay cho same-origin vốn làm mất Referer ngoài trang. YouTube IFrame API onError 101/150 báo chủ video chặn nhúng, 100 báo video gỡ/riêng tư, 153 báo thông tin định danh trang. Nút mở YouTube luôn có với ID hợp lệ, timeout/mất mạng có thông báo. Không thể vượt cấm nhúng, giới hạn vùng/tuổi hoặc mạng của YouTube. Tham khảo https://developers.google.com/youtube/iframe_api_reference#onError .
+
+## Thanh toán giả lập chỉ cho phát triển
+
+` .\alove.cmd dev ` / `npm run dev` chạy cổng 4174 với SQLite riêng. Không nạp file môi trường cloud; từ chối chạy khi có DATABASE_URL, RENDER hoặc NODE_ENV=production. API giả lập vẫn yêu cầu đăng nhập, đúng chủ đơn, Origin/CSRF, rate limit, suất mẫu và transaction giữ ghế còn hạn. Dùng đúng core settlePayment và tham chiếu DEV-SIMULATED:<mã đơn>; bấm lại không cộng đơn/lượt/vé. Đơn giữ ghế, báo chuyển khoản, hết hạn không tạo lượt mua. Thống kê số đơn thành công tính paid + confirmed, quà được cấp theo khóa auto:purchase:<mã đơn>. Không thêm cổng công khai hoặc giảm các bước xác nhận trên web online.
+
+Để cấu hình thủ công trên server thử của riêng mình: NODE_ENV=development/test, ALOVE_DEV_PAYMENTS=true, origin HTTP localhost và SQLite; mọi điều kiện phải đồng thời đúng. PostgreSQL, Render, origin công khai/HTTPS và production luôn tắt, dù bật flag. Không chuyển database phát triển sang production để tránh mang theo giao dịch giả.

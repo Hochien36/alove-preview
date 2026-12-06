@@ -187,3 +187,13 @@ Kiểm tra online sau triển khai commit `2584a42`: Render báo Live; 3 nhóm k
 Theo yêu cầu mới, quên mật khẩu báo rõ email chưa đăng ký (404), tài khoản khóa (403); đăng nhập báo riêng email chưa đăng ký, mật khẩu chưa đúng, tài khoản khóa (401), không tạo phiên khi lỗi. Email được trim và chuyển chữ thường. Giữ giới hạn IP/email và xác minh chủ tài khoản trước khi cấp link. Việc phân biệt email này thay thế phản hồi chung của bản 2584a42; không xác minh hộp thư Google. Backend SQLite + PostgreSQL: 85/85 đạt.
 
 Browser PostgreSQL: 35 nhóm đạt, không lỗi JavaScript; nhập email chưa đăng ký ở đăng nhập hiện lỗi rõ, email có tài khoản nhưng sai mật khẩu hiện thông báo mật khẩu, quên mật khẩu từ chối email chưa đăng ký ngay trong form và chấp nhận email viết hoa. Build/check đạt.
+
+## Lọc, ưu đãi, trailer, concert, lịch tuần và phim mẫu — 06/12/2026
+
+Nguyên nhân: catalog lọc chỉ theo ngày đại diện/chuỗi metadata, chưa đối chiếu mọi suất theo cùng địa điểm; lịch mẫu giới hạn ba ngày và giao diện liệt kê toàn bộ suất; movie/concert dùng chung lưới ghế; iframe chỉ đọc tham số v và Referrer-Policy=same-origin làm mất Referer gửi YouTube. Phần thưởng đã chỉ cấp sau settlePayment nhưng chưa có simulator dành cho kiểm thử.
+
+- Backend: **91/91 đạt, không bỏ qua** trên SQLite và PostgreSQL cục bộ. Gồm lọc tương quan ngày/thành phố qua ranh giới năm; seed thêm không đổi đơn có sẵn; trạng thái/tồn khu concert; thanh toán thử đúng chủ đơn/suất mẫu; xác nhận đồng thời không trùng vé/lượt mua; nhận voucher và dùng đúng một lần; chặn simulator ở production/Render/DB cloud/origin công khai.
+- Browser hồi quy PostgreSQL: **35 nhóm đạt**, không lỗi JavaScript. Test cập nhật để chọn ngày trước khi chọn suất.
+- Browser luồng mới SQLite development: **7 nhóm đạt**; kết hợp và đặt lại bộ lọc; chuyển tuần/ngày trống; chọn vé/phim và mô phỏng thanh toán; nhận lượt → mở túi → áp voucher cho đơn kế tiếp; concert GA đứng + VIP ngồi, không có bắp/nước; mobile 390px không tràn ngang. Tổng 42 nhóm browser. Screenshot experience-*.png và báo cáo experience-browser-report.json.
+- Trailer: kiểm thử có kiểm soát IFrame API onError=101 và nút YouTube, kiểm tra request iframe có Referer đúng origin. Trình phát YouTube thật đã tải và cue trailer Trại Buôn Người (state=5); không coi việc tải thumbnail là đã phát video. Giới hạn nhúng/vùng/tuổi hoặc mạng vẫn phụ thuộc YouTube.
+- Build/check đạt, **35 assets**. Không thay đổi schema/migration đã áp dụng. Không có thanh toán tiền thật trong bài kiểm thử.

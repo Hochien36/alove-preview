@@ -16,7 +16,9 @@
     "build": "node scripts/build.cjs",
     "test:browser": "node tests/browser.cjs",
     "start:cloud": "node scripts/cloud-start.cjs",
-    "data:cloud": "node scripts/cloud-data.cjs"
+    "data:cloud": "node scripts/cloud-data.cjs",
+    "dev": "node scripts/development.cjs",
+    "test:experience": "node tests/experience-browser.cjs"
   },
   "dependencies": {
     "pg": "8.23.1"
