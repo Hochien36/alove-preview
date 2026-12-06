@@ -199,3 +199,9 @@ Nguyên nhân: catalog lọc chỉ theo ngày đại diện/chuỗi metadata, ch
 - Build/check đạt, **35 assets**. Không thay đổi schema/migration đã áp dụng. Không có thanh toán tiền thật trong bài kiểm thử.
 
 Triển khai online commit `4f5cf47`: Render Live. Đã sao lưu trước seed; thêm 3 phim hư cấu, 105 suất cho phim có sẵn và 120 suất cho phim mới (225 suất). So sánh hash của từng bản ghi có sẵn trong users/events/venues/rooms/seats/shows/orders/payments/tickets đều giữ nguyên. Báo cáo `test-results/experience-cloud-seed.json`. Ba nhóm kiểm tra HTTPS online đạt: catalog/lịch mới; production chặn API giả lập, đơn held/cancelled không cấp lượt; concert giá/tồn đúng và không có đồ ăn. Chỉ tạo/hủy/dọn đơn fixture, không mô phỏng thanh toán trên production. Trình duyệt online xác nhận kết hợp bộ lọc còn đúng một phim mẫu, đặt lại hoạt động và lịch có đủ 7 ngày. Server phát triển riêng đang chạy ở http://127.0.0.1:4174.
+
+## Bố cục quản trị hai cấp — 06/12/2026
+
+Chỉ sửa frontend: một mục Quản trị cấp 1 ở sidebar trái; 24 chức năng và Cấu hình là cấp 2. Lưới desktop tỷ lệ 1:2; nội dung, thống kê, tìm kiếm/lọc ở bên phải. Có nhãn mục đang chọn, breadcrumb và aria-current. Trong trang quản trị ẩn menu phim/mua vé/ưu đãi và footer khách; logo vẫn về website. Mobile gộp một cột, menu thu gọn, tự đóng sau chọn chức năng. Không xóa tài khoản hoặc sửa database.
+
+Build/check đạt (36 assets). Browser SQLite hồi quy **36 nhóm đạt**, không lỗi JavaScript; đo nội dung/sidebar đúng tỷ lệ 2, duyệt mọi mục quản trị, thử tìm/lọc/trạng thái, mở/đóng menu mobile và kiểm tra không tràn ngang. Screenshot admin-layout-desktop.png và admin-layout-mobile.png.
