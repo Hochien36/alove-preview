@@ -2,6 +2,7 @@
   "name": "alove-local",
   "version": "1.0.0",
   "private": true,
+  "license": "MIT",
   "description": "Alove local SQLite and free cloud PostgreSQL preview",
   "engines": {
     "node": ">=24.0.0"

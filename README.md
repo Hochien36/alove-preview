@@ -42,3 +42,14 @@ Seed chỉ cung cấp lịch/quà thử nghiệm được ghi rõ. Không chuy�
 Bản đầy đủ cần Node đang chạy; chỉ đưa dist lên hosting tĩnh sẽ không có backend. Bản online Free đã được triển khai như ghi ở đầu tài liệu; bản localhost cũ vẫn dùng database riêng.
 
 Khôi phục mật khẩu: nút **Quên mật khẩu?** ở đăng nhập, yêu cầu được quản trị xác minh và cấp liên kết dùng một lần trong 30 phút. Chưa gửi email tự động. Xem quy trình và khôi phục quản trị khẩn cấp trong OPERATIONS.md.
+
+## Nguồn mở và đóng góp
+
+Code và tài liệu do dự án tự viết được phát hành theo giấy phép [MIT](LICENSE).
+Thư viện bên thứ ba giữ giấy phép riêng. Poster phim/concert, ảnh, video, logo,
+nhãn hiệu, phông chữ và nội dung bên thứ ba không được cấp phép lại theo MIT;
+người tái sử dụng cần kiểm tra quyền với chủ sở hữu tương ứng.
+
+Để đóng góp, fork repo, tạo nhánh riêng, sửa code rồi gửi Pull request về nhánh
+mặc định. Không đưa file `.env`, mật khẩu, khóa API hoặc dữ liệu người dùng vào
+commit. Xem phần hướng dẫn chạy ở trên; cấu hình cục bộ từ `.env.example`.
