@@ -1,0 +1,808 @@
+{
+  "real-tung-duong-hanoi": {
+    "version": 1,
+    "checkedAt": "2026-12-06",
+    "scaleNote": "Mô phỏng tương quan vị trí, không theo tỷ lệ đo đạc. Số chỗ Alove là dữ liệu thử, không phản ánh tồn vé hay sức chứa ngoài đời.",
+    "title": "Mỹ Đình · Sân khấu chữ T",
+    "venue": "Sân vận động Quốc gia Mỹ Đình",
+    "address": "Số 1 Lê Đức Thọ, Hà Nội",
+    "evidence": "Bố cục và 11 hạng được diễn giải từ poster sơ đồ công bố, đăng lại trên Sammfy. Không sao chép số ghế, cổng vào hay kích thước chưa xác minh.",
+    "sourceUrl": "https://www.sammfy.vn/articles/dc09380913",
+    "sourceName": "Poster sơ đồ · Sammfy",
+    "originalMapUrl": "https://img.milik.ai/article/2026/10/21/b560e3a5-f63e-4a0a-9096-590156ec80e7.jpg",
+    "parts": [
+      {
+        "x": 34,
+        "y": 4,
+        "w": 32,
+        "h": 9,
+        "label": "SÂN KHẤU",
+        "kind": "stage"
+      },
+      {
+        "x": 48,
+        "y": 13,
+        "w": 4,
+        "h": 17,
+        "kind": "stage"
+      },
+      {
+        "x": 42,
+        "y": 30,
+        "w": 16,
+        "h": 4,
+        "label": "CHỮ T",
+        "kind": "stage"
+      },
+      {
+        "x": 44,
+        "y": 73,
+        "w": 12,
+        "h": 5,
+        "label": "FOH",
+        "kind": "technical"
+      }
+    ],
+    "zones": [
+      {
+        "tier": "khan_pieu",
+        "name": "Khán Piêu",
+        "mode": "standing",
+        "price": 2800000,
+        "color": "#9c60d6",
+        "blocks": [
+          {
+            "x": 40,
+            "y": 16,
+            "w": 7,
+            "h": 13,
+            "label": "B"
+          },
+          {
+            "x": 53,
+            "y": 16,
+            "w": 7,
+            "h": 13,
+            "label": "A"
+          }
+        ],
+        "description": "Khu đứng hai bên nhánh chữ T, phía trong so với Mây."
+      },
+      {
+        "tier": "may",
+        "name": "Mây",
+        "mode": "standing",
+        "price": 1500000,
+        "color": "#dc78ba",
+        "blocks": [
+          {
+            "x": 31,
+            "y": 16,
+            "w": 8,
+            "h": 18,
+            "label": "B"
+          },
+          {
+            "x": 61,
+            "y": 16,
+            "w": 8,
+            "h": 18,
+            "label": "A"
+          }
+        ],
+        "description": "Khu đứng hai bên nhánh chữ T, phía ngoài Khán Piêu."
+      },
+      {
+        "tier": "mat_troi",
+        "name": "Mặt Trời",
+        "mode": "seated",
+        "price": 6000000,
+        "color": "#d9b34c",
+        "blocks": [
+          {
+            "x": 34,
+            "y": 38,
+            "w": 14,
+            "h": 7,
+            "label": "B"
+          },
+          {
+            "x": 52,
+            "y": 38,
+            "w": 14,
+            "h": 7,
+            "label": "A"
+          }
+        ],
+        "description": "Khối ghế sàn đầu tiên sau khu đứng."
+      },
+      {
+        "tier": "troi_va_dat",
+        "name": "Trời và Đất",
+        "mode": "seated",
+        "price": 5000000,
+        "color": "#6f85da",
+        "blocks": [
+          {
+            "x": 34,
+            "y": 47,
+            "w": 14,
+            "h": 7,
+            "label": "B"
+          },
+          {
+            "x": 52,
+            "y": 47,
+            "w": 14,
+            "h": 7,
+            "label": "A"
+          }
+        ],
+        "description": "Khối ghế sàn phía sau Mặt Trời."
+      },
+      {
+        "tier": "tai_sinh",
+        "name": "Tái Sinh",
+        "mode": "seated",
+        "price": 4200000,
+        "color": "#b94379",
+        "blocks": [
+          {
+            "x": 34,
+            "y": 56,
+            "w": 14,
+            "h": 7,
+            "label": "B"
+          },
+          {
+            "x": 52,
+            "y": 56,
+            "w": 14,
+            "h": 7,
+            "label": "A"
+          }
+        ],
+        "description": "Ghế sàn, sau Trời và Đất."
+      },
+      {
+        "tier": "dam_sau",
+        "name": "Đậm Sâu",
+        "mode": "seated",
+        "price": 3500000,
+        "color": "#91bf5c",
+        "blocks": [
+          {
+            "x": 34,
+            "y": 65,
+            "w": 14,
+            "h": 7,
+            "label": "B"
+          },
+          {
+            "x": 52,
+            "y": 65,
+            "w": 14,
+            "h": 7,
+            "label": "A"
+          }
+        ],
+        "description": "Khối ghế sàn phía cuối, trước khu kỹ thuật."
+      },
+      {
+        "tier": "que_nha",
+        "name": "Quê Nhà",
+        "mode": "seated",
+        "price": 1900000,
+        "color": "#5c6bb4",
+        "blocks": [
+          {
+            "x": 17,
+            "y": 18,
+            "w": 12,
+            "h": 14,
+            "label": "B1"
+          },
+          {
+            "x": 71,
+            "y": 18,
+            "w": 12,
+            "h": 14,
+            "label": "A1"
+          },
+          {
+            "x": 17,
+            "y": 62,
+            "w": 12,
+            "h": 14,
+            "label": "B2–3"
+          },
+          {
+            "x": 71,
+            "y": 62,
+            "w": 12,
+            "h": 14,
+            "label": "A2–3"
+          }
+        ],
+        "description": "Khán đài hai bên sân, góc nhìn chéo vào sân khấu."
+      },
+      {
+        "tier": "anh_sang",
+        "name": "Ánh Sáng",
+        "mode": "seated",
+        "price": 3000000,
+        "color": "#5dbbad",
+        "blocks": [
+          {
+            "x": 17,
+            "y": 35,
+            "w": 12,
+            "h": 24,
+            "label": "B"
+          },
+          {
+            "x": 71,
+            "y": 35,
+            "w": 12,
+            "h": 24,
+            "label": "A"
+          }
+        ],
+        "description": "Khán đài hai bên ở đoạn giữa."
+      },
+      {
+        "tier": "human",
+        "name": "Human",
+        "mode": "seated",
+        "price": 1600000,
+        "color": "#bf5b65",
+        "blocks": [
+          {
+            "x": 2,
+            "y": 18,
+            "w": 12,
+            "h": 16,
+            "label": "B"
+          },
+          {
+            "x": 86,
+            "y": 18,
+            "w": 12,
+            "h": 16,
+            "label": "A"
+          }
+        ],
+        "description": "Dải khán đài ngoài, vị trí được giản lược theo poster."
+      },
+      {
+        "tier": "con_co",
+        "name": "Con Cò",
+        "mode": "seated",
+        "price": 1300000,
+        "color": "#419fc3",
+        "blocks": [
+          {
+            "x": 2,
+            "y": 37,
+            "w": 12,
+            "h": 28,
+            "label": "B"
+          },
+          {
+            "x": 86,
+            "y": 37,
+            "w": 12,
+            "h": 28,
+            "label": "A"
+          }
+        ],
+        "description": "Hạng ghế khán đài; không phải khu đứng GA."
+      },
+      {
+        "tier": "phuong_hoang",
+        "name": "Skybox Phượng Hoàng",
+        "mode": "seated",
+        "price": 12000000,
+        "color": "#d8b854",
+        "blocks": [
+          {
+            "x": 34,
+            "y": 81,
+            "w": 32,
+            "h": 8
+          }
+        ],
+        "description": "Cuối sân, phía sau FOH, nhìn về sân khấu."
+      }
+    ]
+  },
+  "real-anh-hung-co-lau": {
+    "version": 1,
+    "checkedAt": "2026-12-06",
+    "scaleNote": "Mô phỏng tương quan vị trí, không theo tỷ lệ đo đạc. Số chỗ Alove là dữ liệu thử, không phản ánh tồn vé hay sức chứa ngoài đời.",
+    "title": "Thủy Đình · Khán đài thực cảnh",
+    "venue": "Sân khấu Thủy Đình · Phố Cổ Hoa Lư",
+    "address": "Kỳ Lân, Tân Thành, Ninh Bình",
+    "evidence": "Nguồn xác nhận ba hạng CL650/CL500/CL350 và sân khấu Thủy Đình. Vị trí ba dải khán đài là mô phỏng tương đối; chưa xác minh sơ đồ đánh số ghế cho suất 2026.",
+    "sourceUrl": "https://anhhungcolau.vn/",
+    "sourceName": "Anh Hùng Cờ Lau",
+    "parts": [
+      {
+        "x": 18,
+        "y": 7,
+        "w": 64,
+        "h": 18,
+        "label": "SÂN KHẤU THỦY ĐÌNH",
+        "kind": "stage"
+      },
+      {
+        "x": 10,
+        "y": 28,
+        "w": 80,
+        "h": 11,
+        "label": "KHÔNG GIAN MẶT NƯỚC",
+        "kind": "water"
+      }
+    ],
+    "zones": [
+      {
+        "tier": "vvip",
+        "name": "VVIP · CL650",
+        "mode": "seated",
+        "price": 650000,
+        "color": "#dab657",
+        "blocks": [
+          {
+            "x": 18,
+            "y": 44,
+            "w": 64,
+            "h": 10
+          }
+        ],
+        "description": "Dải gần sân khấu trong mô phỏng, không phải sơ đồ cấp số ghế chính thức."
+      },
+      {
+        "tier": "vip",
+        "name": "VIP · CL500",
+        "mode": "seated",
+        "price": 500000,
+        "color": "#a580d4",
+        "blocks": [
+          {
+            "x": 12,
+            "y": 59,
+            "w": 76,
+            "h": 12
+          }
+        ],
+        "description": "Dải giữa khán đài trong mô phỏng."
+      },
+      {
+        "tier": "standard",
+        "name": "Khán Đài A · CL350",
+        "mode": "seated",
+        "price": 350000,
+        "color": "#5faec0",
+        "blocks": [
+          {
+            "x": 6,
+            "y": 77,
+            "w": 88,
+            "h": 13
+          }
+        ],
+        "description": "Dải sau trong mô phỏng; cả ba hạng đều là vé ngồi."
+      }
+    ]
+  },
+  "real-kosmik-hanoi": {
+    "version": 1,
+    "checkedAt": "2026-12-06",
+    "scaleNote": "Mô phỏng tương quan vị trí, không theo tỷ lệ đo đạc. Số chỗ Alove là dữ liệu thử, không phản ánh tồn vé hay sức chứa ngoài đời.",
+    "title": "VEC · Không gian tương tác KOSMIK",
+    "venue": "Trung tâm Triển lãm Việt Nam (VEC)",
+    "address": "Đường Cầu Tứ Liên, Đông Anh, Hà Nội",
+    "evidence": "Diễn giải từ seat map đăng trên VinWonders: sân khấu chính, Phố Đi Bộ và Trạm Dừng Chân. Chương trình đang chỉ tham khảo trên Alove, không mở đặt.",
+    "sourceUrl": "https://vinwonders.com/vi/wonderpedia/news/lich-mo-ban-kosmik-live-concert/",
+    "sourceName": "VinWonders · Seat map",
+    "originalMapUrl": "https://static.vinwonders.com/production/2026/10/seat-map_1791625310.jpeg",
+    "parts": [
+      {
+        "x": 22,
+        "y": 4,
+        "w": 56,
+        "h": 10,
+        "label": "SÂN KHẤU CHÍNH",
+        "kind": "stage"
+      },
+      {
+        "x": 48,
+        "y": 14,
+        "w": 4,
+        "h": 20,
+        "kind": "stage"
+      },
+      {
+        "x": 20,
+        "y": 46,
+        "w": 60,
+        "h": 4,
+        "label": "PHỐ ĐI BỘ",
+        "kind": "walkway"
+      },
+      {
+        "x": 17,
+        "y": 18,
+        "w": 3,
+        "h": 32,
+        "kind": "walkway"
+      },
+      {
+        "x": 80,
+        "y": 18,
+        "w": 3,
+        "h": 32,
+        "kind": "walkway"
+      },
+      {
+        "x": 11,
+        "y": 35,
+        "w": 6,
+        "h": 6,
+        "label": "TRẠM",
+        "kind": "stage"
+      },
+      {
+        "x": 83,
+        "y": 35,
+        "w": 6,
+        "h": 6,
+        "label": "TRẠM",
+        "kind": "stage"
+      },
+      {
+        "x": 47,
+        "y": 60,
+        "w": 6,
+        "h": 7,
+        "label": "FOH",
+        "kind": "technical"
+      }
+    ],
+    "zones": [
+      {
+        "tier": "home",
+        "name": "HOME",
+        "mode": "standing",
+        "price": 2200000,
+        "color": "#c95858",
+        "blocks": [
+          {
+            "x": 37,
+            "y": 19,
+            "w": 10,
+            "h": 11,
+            "label": "1"
+          },
+          {
+            "x": 53,
+            "y": 19,
+            "w": 10,
+            "h": 11,
+            "label": "2"
+          },
+          {
+            "x": 37,
+            "y": 33,
+            "w": 10,
+            "h": 11,
+            "label": "3"
+          },
+          {
+            "x": 53,
+            "y": 33,
+            "w": 10,
+            "h": 11,
+            "label": "4"
+          }
+        ],
+        "description": "Bốn khu đứng ở trung tâm trước sân khấu."
+      },
+      {
+        "tier": "hoa_sua",
+        "name": "Hoa Sữa",
+        "mode": "standing",
+        "price": 1500000,
+        "color": "#b8b18d",
+        "blocks": [
+          {
+            "x": 28,
+            "y": 19,
+            "w": 7,
+            "h": 25,
+            "label": "1"
+          },
+          {
+            "x": 65,
+            "y": 19,
+            "w": 7,
+            "h": 25,
+            "label": "2"
+          }
+        ],
+        "description": "Hai bên HOME."
+      },
+      {
+        "tier": "huong_ngoc_lan",
+        "name": "Hương Ngọc Lan",
+        "mode": "standing",
+        "price": 1000000,
+        "color": "#d38260",
+        "blocks": [
+          {
+            "x": 21,
+            "y": 19,
+            "w": 6,
+            "h": 25,
+            "label": "1"
+          },
+          {
+            "x": 73,
+            "y": 19,
+            "w": 6,
+            "h": 25,
+            "label": "2"
+          }
+        ],
+        "description": "Ngoài Hoa Sữa, gần trục Phố Đi Bộ."
+      },
+      {
+        "tier": "bang_khuang",
+        "name": "Bâng Khuâng",
+        "mode": "standing",
+        "price": 800000,
+        "color": "#5984cb",
+        "blocks": [
+          {
+            "x": 21,
+            "y": 53,
+            "w": 17,
+            "h": 17,
+            "label": "1"
+          },
+          {
+            "x": 62,
+            "y": 53,
+            "w": 17,
+            "h": 17,
+            "label": "2"
+          }
+        ],
+        "description": "Hai khối đứng phía sau trục ngang Phố Đi Bộ."
+      },
+      {
+        "tier": "nguoi_viet",
+        "name": "Người Việt · VIP Lounge",
+        "mode": "seated",
+        "price": 10000000,
+        "color": "#b6c565",
+        "blocks": [
+          {
+            "x": 40,
+            "y": 53,
+            "w": 7,
+            "h": 14,
+            "label": "1"
+          },
+          {
+            "x": 53,
+            "y": 53,
+            "w": 7,
+            "h": 14,
+            "label": "2"
+          }
+        ],
+        "description": "Hai khu ngồi cạnh FOH; quyền lợi bàn theo nguồn chính thức."
+      },
+      {
+        "tier": "spacespeakers",
+        "name": "SpaceSpeakers · SVIP",
+        "mode": "seated",
+        "price": 8000000,
+        "color": "#48aa98",
+        "blocks": [
+          {
+            "x": 38,
+            "y": 73,
+            "w": 24,
+            "h": 13
+          }
+        ],
+        "description": "Khối ngồi trung tâm phía cuối theo poster."
+      },
+      {
+        "tier": "hanoi_flow",
+        "name": "Hanoi Flow",
+        "mode": "seated",
+        "price": 3500000,
+        "color": "#528f76",
+        "blocks": [
+          {
+            "x": 21,
+            "y": 75,
+            "w": 15,
+            "h": 11,
+            "label": "1"
+          },
+          {
+            "x": 64,
+            "y": 75,
+            "w": 15,
+            "h": 11,
+            "label": "2"
+          }
+        ],
+        "description": "Hai khối ngồi cuối sân, hai bên SVIP."
+      },
+      {
+        "tier": "pho_co",
+        "name": "Phố Cổ",
+        "mode": "seated",
+        "price": 2000000,
+        "color": "#6eabc6",
+        "blocks": [
+          {
+            "x": 3,
+            "y": 30,
+            "w": 12,
+            "h": 13,
+            "label": "1"
+          },
+          {
+            "x": 85,
+            "y": 30,
+            "w": 12,
+            "h": 13,
+            "label": "2"
+          }
+        ],
+        "description": "Khán đài hai bên, gần Trạm Dừng Chân."
+      },
+      {
+        "tier": "tra_da",
+        "name": "Trà Đá",
+        "mode": "seated",
+        "price": 1500000,
+        "color": "#7baa76",
+        "blocks": [
+          {
+            "x": 3,
+            "y": 16,
+            "w": 12,
+            "h": 12,
+            "label": "1"
+          },
+          {
+            "x": 85,
+            "y": 16,
+            "w": 12,
+            "h": 12,
+            "label": "2"
+          }
+        ],
+        "description": "Khán đài hai bên phía gần sân khấu chính."
+      },
+      {
+        "tier": "nem_chua_ran",
+        "name": "Nem Chua Rán",
+        "mode": "seated",
+        "price": 1500000,
+        "color": "#ac7bb6",
+        "blocks": [
+          {
+            "x": 3,
+            "y": 46,
+            "w": 12,
+            "h": 22,
+            "label": "1"
+          },
+          {
+            "x": 85,
+            "y": 46,
+            "w": 12,
+            "h": 22,
+            "label": "2"
+          }
+        ],
+        "description": "Khán đài hai bên phía sau Trạm Dừng Chân."
+      }
+    ]
+  },
+  "real-khuc-hat-thien-nhien": {
+    "version": 1,
+    "checkedAt": "2026-12-06",
+    "scaleNote": "Mô phỏng tương quan vị trí, không theo tỷ lệ đo đạc. Số chỗ Alove là dữ liệu thử, không phản ánh tồn vé hay sức chứa ngoài đời.",
+    "title": "Thung Nham · Tuyến thực cảnh bốn trạm",
+    "venue": "Khu du lịch sinh thái Thung Nham",
+    "address": "Hai Nham, Nam Hoa Lư, Ninh Bình",
+    "evidence": "Khán giả di chuyển qua bốn trạm; không phải sân khấu có ghế cố định. Các trạm được xếp theo thứ tự hành trình, không phải bản đồ địa lý hay khoảng cách thực.",
+    "sourceUrl": "https://thungnham.com/thung-nham-minishow-khuc-hat-thien-nhien/4/",
+    "sourceName": "Thung Nham",
+    "parts": [
+      {
+        "x": 46,
+        "y": 18,
+        "w": 8,
+        "h": 64,
+        "label": "TUYẾN",
+        "kind": "walkway"
+      }
+    ],
+    "zones": [
+      {
+        "tier": "tram_1",
+        "name": "1 · Dế Mèn Phiêu Lưu Ký",
+        "mode": "route",
+        "price": null,
+        "color": "#96ad61",
+        "blocks": [
+          {
+            "x": 12,
+            "y": 9,
+            "w": 76,
+            "h": 16
+          }
+        ],
+        "description": "Hồ Tiên – Đảo Cosmo · Khởi hành."
+      },
+      {
+        "tier": "tram_2",
+        "name": "2 · Vỗ Cánh Mặt Trời",
+        "mode": "route",
+        "price": null,
+        "color": "#74a5b5",
+        "blocks": [
+          {
+            "x": 12,
+            "y": 31,
+            "w": 76,
+            "h": 16
+          }
+        ],
+        "description": "Khu nghỉ dưỡng Hoàng Hôn · Vươn lên."
+      },
+      {
+        "tier": "tram_3",
+        "name": "3 · Hồi Sinh",
+        "mode": "route",
+        "price": null,
+        "color": "#a78b68",
+        "blocks": [
+          {
+            "x": 12,
+            "y": 53,
+            "w": 76,
+            "h": 16
+          }
+        ],
+        "description": "Cụm tâm linh chiêm bái."
+      },
+      {
+        "tier": "tram_4",
+        "name": "4 · Vũ Điệu Loài Hoa",
+        "mode": "route",
+        "price": null,
+        "color": "#a77d9f",
+        "blocks": [
+          {
+            "x": 12,
+            "y": 75,
+            "w": 76,
+            "h": 16
+          }
+        ],
+        "description": "Đảo hoa · Nở rộ. Bao gồm trong vé tham quan theo nguồn, không bán riêng trên Alove."
+      }
+    ]
+  }
+}
