@@ -50,3 +50,9 @@ Chạy ` .\alove.cmd dev ` rồi mở **http://127.0.0.1:4174**. Chế độ nà
 Để bổ sung phim mẫu và lịch bảy ngày cho database đang vận hành: ` .\alove.cmd seed-experience `. Lệnh chỉ thêm ID/lịch mẫu chưa có, không xóa hoặc ghi đè bản ghi cũ. Các phim hư cấu có nhãn DỮ LIỆU MẪU.
 
 Bản online/production không có nút hoặc API thanh toán thử. Phải dùng xác nhận thanh toán thật qua cơ chế đã cấu hình để được tính đơn mua/lượt mở. Không dùng đơn giữ chỗ hoặc nút “Tôi đã chuyển khoản” để tính quyền lợi.
+
+## Thử AloVé và thông báo khách hàng
+
+Admin vào **Thử AloVé → Nhận 5 lượt thử → Mở túi thử**. Lượt, kết quả, thử nhận quà và tính voucher được lưu riêng, không trừ tồn quà thật hoặc tạo voucher/quà có thể dùng. Mục **Kiểm tra chức năng** mở hồ sơ, trang soát vé, website khách và hướng dẫn kiểm thử thanh toán ở môi trường development. Tài khoản admin không tự có lượt mở thật.
+
+Vào **Thông báo khách hàng → Soạn thông báo → Lưu bản nháp → Xem lại / Gửi**, chọn xác nhận đối tượng rồi bấm **Gửi cho tất cả khách hàng**. Khách thấy biểu tượng chuông góc phải, số chưa đọc và hộp thông báo; tự kiểm tra khoảng 30 giây khi web đang hiển thị, hoặc cập nhật khi mở chuông/đăng nhập lại. Chỉ là thông báo trong web, không phải push hệ điều hành hay email. Không có nội dung nào được tự gửi khi triển khai.

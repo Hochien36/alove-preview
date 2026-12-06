@@ -5,9 +5,11 @@ const {ensure,text,hashPassword,verifyPassword,digest,token}=require('./security
 const {paymentConfig,bankWebhook}=require('./bank-webhook.cjs');
 const {developmentPaymentEnabled,simulatePayment}=require('./development-payment.cjs');
 const {passwordRecovery}=require('./password-recovery.cjs');
+const {announcements}=require('./announcements.cjs');
+const {adminBoxPreview}=require('./admin-box-preview.cjs');
 const {manualBankProvider}=require('./payment-provider.cjs');
 function createApp(options={}){
- const db=options.db||openDb();const origin=options.origin||process.env.PUBLIC_ORIGIN||process.env.RENDER_EXTERNAL_URL||'http://127.0.0.1:4173';const auto=paymentConfig(options,origin);const devPayments=developmentPaymentEnabled(options,origin,db);const d=domain(db,{...options,developmentPayments:devPayments,paymentProvider:auto.provider,autoConfirmationConfigured:auto.enabled});const webhook=bankWebhook(d,auto);const recovery=passwordRecovery(d,origin);const admin=adminService(d);const payments=manualBankProvider(d);const secure=auto.enabled&&!options.payment?.allowInsecureLoopbackForTests?true:options.secure??(process.env.COOKIE_SECURE==='true'||process.env.RENDER==='true');
+ const db=options.db||openDb();const origin=options.origin||process.env.PUBLIC_ORIGIN||process.env.RENDER_EXTERNAL_URL||'http://127.0.0.1:4173';const auto=paymentConfig(options,origin);const devPayments=developmentPaymentEnabled(options,origin,db);const d=domain(db,{...options,developmentPayments:devPayments,paymentProvider:auto.provider,autoConfirmationConfigured:auto.enabled});const webhook=bankWebhook(d,auto);const recovery=passwordRecovery(d,origin);const news=announcements(d);const preview=adminBoxPreview(d);const admin=adminService(d);const payments=manualBankProvider(d);const secure=auto.enabled&&!options.payment?.allowInsecureLoopbackForTests?true:options.secure??(process.env.COOKIE_SECURE==='true'||process.env.RENDER==='true');
  const ttl=Number(process.env.SESSION_HOURS||12)*3600000;ensure(Number.isFinite(ttl)&&ttl>0&&ttl<=7*86400000,500,'SESSION_HOURS không hợp lệ.');
  const publicUser=u=>u?{id:u.id,name:u.name,email:u.email,role:u.role,verifiedU22:d.u22.eligible(u.id),u22ValidUntil:d.one('SELECT u22_valid_until FROM users WHERE id=?',u.id)?.u22_valid_until||null}:null;
  const cookie=(value,age)=>`alove_session=${value}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${age}${secure?'; Secure':''}`;
@@ -39,6 +41,9 @@ function createApp(options={}){
   }
   auth(u,p.startsWith('/api/admin/')?'admin':p.startsWith('/api/staff/')?'staff':undefined);
   if(method==='POST'&&p==='/api/logout'){d.run('DELETE FROM sessions WHERE token_hash=?',u.token_hash);res.setHeader('Set-Cookie',cookie('',0));return {ok:true};}
+  if(method==='GET'&&p==='/api/notifications')return news.inbox(u,url.searchParams);
+  if(method==='POST'&&p==='/api/notifications/read-all')return news.readAll(u);
+  if(method==='POST'&&(m=p.match(/^\/api\/notifications\/([^/]+)\/read$/)))return news.read(u,m[1]);
   if(method==='GET'&&p==='/api/u22')return d.u22.status(u);
   if(method==='POST'&&p==='/api/u22/requests'){rate('u22-submit:'+u.id,8,86400000);return d.u22.submit(u,b,req.headers['idempotency-key']);}
   if(method==='GET'&&(m=p.match(/^\/api\/u22\/requests\/([^/]+)\/proof$/))){const proof=d.u22.proof(u,m[1]);res.setHeader('Content-Type',proof.mime);res.setHeader('Cache-Control','no-store');res.end(proof.bytes);return;}
@@ -63,6 +68,13 @@ function createApp(options={}){
   if(method==='POST'&&p==='/api/staff/checkin'){rate('scan:'+u.id,300,60000);return d.checkin(u,b);}
   if(method==='POST'&&p==='/api/staff/concessions/collect'){rate('pickup:'+u.id,100,60000);return d.concessions.collect(u,b);}
   if(method==='POST'&&p==='/api/staff/concessions/lookup')return d.concessions.lookup(u,b);
+  if(method==='GET'&&p==='/api/admin/announcements')return news.list(u,url.searchParams);
+  if(method==='POST'&&p==='/api/admin/announcements'){rate('announcement-write:'+u.id,60);return news.save(u,null,b,req.headers['idempotency-key']);}
+  if(method==='PATCH'&&(m=p.match(/^\/api\/admin\/announcements\/([^/]+)$/)))return news.save(u,m[1],b);
+  if(method==='POST'&&(m=p.match(/^\/api\/admin\/announcements\/([^/]+)\/(publish|archive)$/))){rate('announcement-write:'+u.id,60);return m[2]==='publish'?news.publish(u,m[1],b):news.archive(u,m[1]);}
+  if(method==='GET'&&p==='/api/admin/box-preview')return preview.state(u);
+  if(method==='POST'&&(m=p.match(/^\/api\/admin\/box-preview\/(grant|open)$/))){rate('box-preview:'+u.id,60);return preview.action(u,m[1],req.headers['idempotency-key']);}
+  if(method==='POST'&&(m=p.match(/^\/api\/admin\/box-preview\/([^/]+)\/(claim|quote)$/))){rate('box-preview:'+u.id,60);return m[2]==='claim'?preview.claim(u,m[1]):preview.quote(u,m[1],b);}
   if(method==='GET'&&(m=p.match(/^\/api\/admin\/recovery\/([^/]+)$/)))return recovery.details(u,m[1]);
   if(method==='POST'&&(m=p.match(/^\/api\/admin\/recovery\/([^/]+)\/review$/))){rate('recovery-review:'+u.id,12,900000);return recovery.review(u,m[1],b);}
   if(method==='GET'&&p==='/api/admin/stats')return d.tx(()=>{d.expire();return admin.stats();});

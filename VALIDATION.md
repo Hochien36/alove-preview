@@ -213,3 +213,10 @@ Build/check đạt (36 assets). Browser SQLite hồi quy **36 nhóm đạt**, kh
 ## Nút tài khoản góc phải của admin — 06/12/2026
 
 Sửa liên kết account-button: role admin từ phiên API mở #admin, khách hàng tiếp tục mở hồ sơ #account, chưa đăng nhập mở form login. Thêm Đăng xuất vào menu quản trị, xóa phiên qua API và trở lại trang khách. Browser SQLite 38 nhóm đạt, không lỗi JavaScript: bấm nút ngay trong quản trị và từ trang phim đều vào đúng workspace; profile khách vẫn hoạt động; đăng xuất sidebar thành công. Build/check đạt. Không sửa database hoặc quyền backend.
+
+## AloVé admin & thông báo toàn bộ khách — 06/12/2026
+
+- Backend **104/104 đạt, không bỏ qua**, SQLite + PostgreSQL cục bộ: quyền admin/customer, nháp không phát, xác nhận đối tượng, publish lặp chỉ một audit/bản tin, đọc riêng từng user, khách tạo sau, lưu trữ giữ lịch sử; trial open/grant idempotent, không tác động tồn/lượt/quà/voucher/đơn thật, thử nhận một lần và điều kiện giảm giá. API kiểm tra CSRF/Origin. JSONL v2 bảo toàn thông báo/đã đọc, vẫn nhập được v1.
+- Browser hồi quy 38 nhóm và luồng mới 7 nhóm đạt (**45 nhóm**), không lỗi JavaScript. Kiểm tra admin xem thử/nhận/quote, menu khả năng, bell chỉ khách, lưu nháp không gửi, hai khách nhận khi publish, trạng thái đọc riêng và sau reload, mobile 390px không tràn. Các thông báo kiểm thử chỉ phát trên server fixture cục bộ, không gửi đến khách thật.
+- Build/check **39 assets** đạt. Ảnh admin-alove-preview*.png, admin-announcements.png, notifications-mobile.png và notification-bell-mobile.png; báo cáo notifications-browser-report.json.
+- Đã xác minh tài khoản quản trị thật vẫn role admin và có 0 lượt thật; chưa tự cấp lượt, đổi quyền hay mở quà cho tài khoản đó. Sao lưu database online trước migration.

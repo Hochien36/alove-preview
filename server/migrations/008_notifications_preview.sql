@@ -1,0 +1,6 @@
+CREATE TABLE announcements(id TEXT PRIMARY KEY,title TEXT NOT NULL,body TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'draft' CHECK(status IN ('draft','published','archived')),created_by TEXT NOT NULL REFERENCES users(id),created_at INTEGER NOT NULL,published_at INTEGER,updated_at INTEGER NOT NULL,idempotency_key TEXT NOT NULL UNIQUE);
+CREATE INDEX announcements_status_time ON announcements(status,published_at);
+CREATE TABLE announcement_reads(announcement_id TEXT NOT NULL REFERENCES announcements(id),user_id TEXT NOT NULL REFERENCES users(id),read_at INTEGER NOT NULL,PRIMARY KEY(announcement_id,user_id));
+CREATE INDEX announcement_reads_user ON announcement_reads(user_id,announcement_id);
+CREATE TABLE admin_box_preview_state(user_id TEXT PRIMARY KEY REFERENCES users(id),credits INTEGER NOT NULL DEFAULT 0 CHECK(credits>=0 AND credits<=50));
+CREATE TABLE admin_box_preview_actions(id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id),kind TEXT NOT NULL CHECK(kind IN ('grant','open')),gift_id TEXT REFERENCES gifts(id),reward TEXT,status TEXT NOT NULL CHECK(status IN ('granted','opened','claimed')),created_at INTEGER NOT NULL,idempotency_key TEXT NOT NULL,UNIQUE(user_id,idempotency_key));
