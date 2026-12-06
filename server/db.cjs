@@ -27,14 +27,14 @@ function populateSchedules(db,now=Date.now(),kind='movie'){
   const roomId=(isMovie?'sample-film-':'sample-live-')+event.id;
   db.prepare('INSERT OR IGNORE INTO rooms(id,venue_id,name) VALUES(?,?,?)').run(roomId,venueId,(isMovie?'Phòng giả lập ':'Sân khấu giả lập ')+String(index+1).padStart(2,'0'));
   for(const row of 'ABCDEF')for(let n=1;n<=20;n++)db.prepare('INSERT OR IGNORE INTO seats(id,room_id,label,tier) VALUES(?,?,?,?)').run(`${roomId}-${row}${n}`,roomId,row+n,row==='F'?'vvip':row==='E'?'vip':'standard');
-  for(let day=1;day<=3;day++)for(const [hour,minute] of [[10,0],[14,0],[19,30]]){
+  for(let day=1;day<=(isMovie?7:3);day++)for(const [hour,minute] of [[10,0],[14,0],[19,30]]){
    const startsAt=midnight+day*86400000+(hour*60+minute)*60000;
    const date=new Date(startsAt+7*3600000).toISOString().slice(0,10);
    const id=`${roomId}-${date}-${String(hour).padStart(2,'0')}${String(minute).padStart(2,'0')}`;
    created+=db.prepare('INSERT OR IGNORE INTO shows(id,event_id,room_id,starts_at,prices,is_sample) VALUES(?,?,?,?,?,1)').run(id,event.id,roomId,startsAt,JSON.stringify(isMovie?{standard:65000,vip:90000,vvip:120000,u22:45000}:{standard:500000,vip:2000000,vvip:5000000})).changes;
   }
  }
- return {[isMovie?'movies':'concerts']:events.length,created,days:3,times:['10:00','14:00','19:30'],timezone:'Asia/Bangkok'};
+ return {[isMovie?'movies':'concerts']:events.length,created,days:isMovie?7:3,times:['10:00','14:00','19:30'],timezone:'Asia/Bangkok'};
 }
 function populateMovieSchedules(db,now=Date.now()){return populateSchedules(db,now,'movie');}
 function populateConcertSchedules(db,now=Date.now()){return populateSchedules(db,now,'concert');}

@@ -14,9 +14,10 @@ async function main(){
   fs.mkdirSync(path.dirname(path.resolve(dbPath)),{recursive:true});const stamp=Date.now();for(const suffix of ['','-wal','-shm'])if(fs.existsSync(dbPath+suffix))fs.renameSync(dbPath+suffix,dbPath+suffix+'.before-restore-'+stamp);fs.copyFileSync(source,dbPath);console.log('Khôi phục xong; database cũ được giữ với hậu tố before-restore.');return;
  }
  const db=process.env.DATABASE_URL?openDb():openDb(dbPath);try{
-  if(cmd==='migrate')console.log('Migration hoàn tất.');
+  if(cmd==='seed-experience'){console.log(JSON.stringify({existingMovieSchedules:seedMovieSchedules(db),additional:require('../server/experience-seed.cjs').seedExperience(db)}));}
+  else if(cmd==='migrate')console.log('Migration hoàn tất.');
   else if(cmd==='seed')console.log(seed(db)?'Đã nhập danh mục gốc và lịch/quà thử nghiệm.':'Dữ liệu mẫu đã có; không ghi đè.');
-  else if(cmd==='sample-movies'){const result=seedMovieSchedules(db);console.log(`Đã thêm ${result.created} suất giả lập cho ${result.movies} phim: 3 ngày tới, 10:00 / 14:00 / 19:30 (giờ Việt Nam). Giữ nguyên lịch và đơn cũ.`);}
+  else if(cmd==='sample-movies'){const result=seedMovieSchedules(db);console.log(`Đã thêm ${result.created} suất giả lập cho ${result.movies} phim: 7 ngày tới, 10:00 / 14:00 / 19:30 (giờ Việt Nam). Giữ nguyên lịch và đơn cũ.`);}
   else if(cmd==='sample-concerts'){const result=seedConcertSchedules(db);console.log(`Đã thêm ${result.created} suất giả lập cho ${result.concerts} concert/show: 3 ngày tới, 10:00 / 14:00 / 19:30 (giờ Việt Nam). Giữ nguyên lịch và đơn cũ.`);}
   else if(cmd==='seed-food'){const {seedConcessions}=require('../server/concessions.cjs');console.log(JSON.stringify(transaction(db,()=>seedConcessions(db))));}
   else if(cmd==='loyalty-sync'){const {domain}=require('../server/domain.cjs');console.log(JSON.stringify(domain(db).loyalty.sync()));}
@@ -27,7 +28,7 @@ async function main(){
   }else if(cmd==='backup'){
    if(db.kind==='postgres')throw Error('Dùng scripts/cloud-data.cjs backup <file.jsonl> để sao lưu PostgreSQL.');
    const output=process.argv[3]||path.join('backups','alove-'+new Date().toISOString().replace(/[:.]/g,'-')+'.sqlite');fs.mkdirSync(path.dirname(path.resolve(output)),{recursive:true});if(fs.existsSync(output))throw Error('Không ghi đè file backup đã có.');await backup(db,output);console.log(path.resolve(output));
-  }else throw Error('Lệnh: webhook-key | migrate | seed | sample-movies | sample-concerts | seed-food | loyalty-sync | admin [email] | backup [file] | restore <file>');
+  }else throw Error('Lệnh: webhook-key | migrate | seed | seed-experience | sample-movies | sample-concerts | seed-food | loyalty-sync | admin [email] | backup [file] | restore <file>');
  }finally{db.close();}
 }
 main().catch(e=>{console.error(e.message);process.exitCode=1;});

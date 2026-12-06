@@ -6,6 +6,7 @@ const {loyalty}=require('./loyalty.cjs');
 const {paymentInstructions}=require('./bank-qr.cjs');
 const {concessions}=require('./concessions.cjs');
 const {u22}=require('./u22.cjs');
+const {concertLayout}=require('./concert-layout.cjs');
 function domain(db,options={}){
  const now=options.now||Date.now;const holdSeconds=Number(options.holdSeconds||process.env.HOLD_SECONDS||300);
  ensure(Number.isInteger(holdSeconds)&&holdSeconds>=1&&holdSeconds<=3600,500,'HOLD_SECONDS không hợp lệ.');
@@ -23,17 +24,18 @@ function domain(db,options={}){
  }
  function settings(){const stored=Object.fromEntries(all('SELECT * FROM settings').map(s=>[s.key,JSON.parse(s.value)]));const bank=stored.bank||{name:process.env.BANK_NAME||'Techcombank',accountName:process.env.BANK_ACCOUNT_NAME||'HO HUU CHIEN',accountNumber:process.env.BANK_ACCOUNT_NUMBER||'19075170299011',bin:process.env.BANK_BIN||null,qrPath:process.env.BANK_QR_PATH||'/assets/bank-qr-cropped.png'};if(!bank.bin&&bank.name.toLowerCase()==='techcombank'&&bank.accountNumber==='19075170299011')bank.bin='970407';if(bank.qrPath==='/assets/bank-qr-original.png')bank.qrPath='/assets/bank-qr-cropped.png';return {
   bank,
-  refund:stored.refund||{cutoffHours:Number(process.env.REFUND_CUTOFF_HOURS||24),percent:Number(process.env.REFUND_PERCENT||100)},box:stored.box_config,referencePrices:stored.reference_prices||[],emailConfigured:false,paymentProvider:options.paymentProvider||'manual_bank_transfer',autoConfirmationConfigured:!!options.autoConfirmationConfigured,holdSeconds};}
+  refund:stored.refund||{cutoffHours:Number(process.env.REFUND_CUTOFF_HOURS||24),percent:Number(process.env.REFUND_PERCENT||100)},box:stored.box_config,referencePrices:stored.reference_prices||[],emailConfigured:false,paymentProvider:options.paymentProvider||'manual_bank_transfer',autoConfirmationConfigured:!!options.autoConfirmationConfigured,holdSeconds,developmentPayments:!!options.developmentPayments};}
  function show(id){return one('SELECT s.*,e.title,e.kind,e.data,v.name venue,v.id venue_id,v.city,v.address,r.name room FROM shows s JOIN events e ON e.id=s.event_id JOIN rooms r ON r.id=s.room_id JOIN venues v ON v.id=r.venue_id WHERE s.id=?',id);}
  function catalog(){return all('SELECT * FROM events WHERE active=1').map(e=>{
   const data=JSON.parse(e.data),shows=listShows(e.id),standardPrices=shows.map(s=>s.prices.standard).filter(Number.isSafeInteger);
   return {...data,id:e.id,title:e.title,kind:e.kind,genre:typeof data.genre==='string'?data.genre:'Chưa phân loại',status:typeof data.status==='string'?data.status:'Chưa mở lịch',bookable:shows.length>0,
+   scheduleSummary:shows.map(s=>({startsAt:s.starts_at,city:s.city})),
    city:shows.length?[...new Set(shows.map(s=>s.city))].join(' & '):data.city,venue:shows.length?[...new Set(shows.map(s=>s.venue))].join(' · '):data.venue,
    date:shows.length?new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format(shows[0].starts_at):data.date,
    price:standardPrices.length?Math.min(...standardPrices):data.price,priceMax:standardPrices.length?Math.max(...standardPrices):data.priceMax};
  });}
  function listShows(eventId){const event=one('SELECT kind,data FROM events WHERE id=?',eventId);if(!event||isUpcomingMovie(event))return [];return all('SELECT s.*,r.name room,v.name venue,v.city FROM shows s JOIN rooms r ON r.id=s.room_id JOIN venues v ON v.id=r.venue_id JOIN events e ON e.id=s.event_id WHERE s.event_id=? AND s.active=1 AND r.active=1 AND v.active=1 AND e.active=1 AND s.starts_at>? ORDER BY s.starts_at',eventId,now()).map(s=>({...s,prices:JSON.parse(s.prices)}));}
- function seats(showId,userId){return tx(()=>{expire();const s=show(showId);ensure(s,404,'Không tìm thấy suất.');ensure(!isUpcomingMovie(s),409,'Phim sắp chiếu chưa mở đặt vé.');return {show:{...s,prices:JSON.parse(s.prices)},serverTime:now(),concessions:snacks.catalog(s),seats:all('SELECT s.id,s.label,s.tier,i.state,i.order_id,i.expires_at,o.user_id FROM seats s LEFT JOIN inventory i ON i.seat_id=s.id AND i.show_id=? LEFT JOIN orders o ON o.id=i.order_id WHERE s.room_id=? AND s.active=1',showId,s.room_id).map(s=>({id:s.id,label:s.label,tier:s.tier,state:s.state||'available',mine:s.user_id===userId,expiresAt:s.expires_at}))};});}
+ function seats(showId,userId){return tx(()=>{expire();const s=show(showId);ensure(s,404,'Không tìm thấy suất.');ensure(!isUpcomingMovie(s),409,'Phim sắp chiếu chưa mở đặt vé.');const units=all('SELECT s.id,s.label,s.tier,i.state,i.order_id,i.expires_at,o.user_id FROM seats s LEFT JOIN inventory i ON i.seat_id=s.id AND i.show_id=? LEFT JOIN orders o ON o.id=i.order_id WHERE s.room_id=? AND s.active=1',showId,s.room_id).map(s=>({id:s.id,label:s.label,tier:s.tier,state:s.state||'available',mine:s.user_id===userId,expiresAt:s.expires_at}));return {show:{...s,prices:JSON.parse(s.prices)},concertLayout:concertLayout(s,units),serverTime:now(),concessions:snacks.catalog(s),seats:units};});}
  function order(id,user){
   const o=one('SELECT * FROM orders WHERE id=?',id);ensure(o,404,'Không tìm thấy đơn.');ensure(user&&(user.role==='admin'||o.user_id===user.id),403,'Không có quyền truy cập đơn này.');
   const snapshot=JSON.parse(o.snapshot),payment=one('SELECT * FROM payments WHERE order_id=?',id);

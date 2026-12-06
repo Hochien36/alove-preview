@@ -3,10 +3,11 @@ const http=require('node:http');const fs=require('node:fs');const path=require('
 const {openDb}=require('./db.cjs');const {domain}=require('./domain.cjs');const {adminService}=require('./admin.cjs');
 const {ensure,text,hashPassword,verifyPassword,digest,token}=require('./security.cjs');
 const {paymentConfig,bankWebhook}=require('./bank-webhook.cjs');
+const {developmentPaymentEnabled,simulatePayment}=require('./development-payment.cjs');
 const {passwordRecovery}=require('./password-recovery.cjs');
 const {manualBankProvider}=require('./payment-provider.cjs');
 function createApp(options={}){
- const db=options.db||openDb();const origin=options.origin||process.env.PUBLIC_ORIGIN||process.env.RENDER_EXTERNAL_URL||'http://127.0.0.1:4173';const auto=paymentConfig(options,origin);const d=domain(db,{...options,paymentProvider:auto.provider,autoConfirmationConfigured:auto.enabled});const webhook=bankWebhook(d,auto);const recovery=passwordRecovery(d,origin);const admin=adminService(d);const payments=manualBankProvider(d);const secure=auto.enabled&&!options.payment?.allowInsecureLoopbackForTests?true:options.secure??(process.env.COOKIE_SECURE==='true'||process.env.RENDER==='true');
+ const db=options.db||openDb();const origin=options.origin||process.env.PUBLIC_ORIGIN||process.env.RENDER_EXTERNAL_URL||'http://127.0.0.1:4173';const auto=paymentConfig(options,origin);const devPayments=developmentPaymentEnabled(options,origin,db);const d=domain(db,{...options,developmentPayments:devPayments,paymentProvider:auto.provider,autoConfirmationConfigured:auto.enabled});const webhook=bankWebhook(d,auto);const recovery=passwordRecovery(d,origin);const admin=adminService(d);const payments=manualBankProvider(d);const secure=auto.enabled&&!options.payment?.allowInsecureLoopbackForTests?true:options.secure??(process.env.COOKIE_SECURE==='true'||process.env.RENDER==='true');
  const ttl=Number(process.env.SESSION_HOURS||12)*3600000;ensure(Number.isFinite(ttl)&&ttl>0&&ttl<=7*86400000,500,'SESSION_HOURS không hợp lệ.');
  const publicUser=u=>u?{id:u.id,name:u.name,email:u.email,role:u.role,verifiedU22:d.u22.eligible(u.id),u22ValidUntil:d.one('SELECT u22_valid_until FROM users WHERE id=?',u.id)?.u22_valid_until||null}:null;
  const cookie=(value,age)=>`alove_session=${value}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${age}${secure?'; Secure':''}`;
@@ -27,7 +28,7 @@ function createApp(options={}){
   if(method==='GET'&&p==='/api/health')return {ok:true,database:db.kind||'sqlite',paymentProvider:auto.provider,autoConfirmationConfigured:auto.enabled};
   if(method==='GET'&&p==='/api/config')return d.settings();
   if(method==='GET'&&p==='/api/box/catalog')return d.loyalty.publicInfo();
-  if(method==='GET'&&p==='/api/events')return {events:d.catalog()};
+  if(method==='GET'&&p==='/api/events')return {events:d.catalog(),serverTime:d.now()};
   if(method==='GET'&&(m=p.match(/^\/api\/events\/([^/]+)\/shows$/)))return {shows:d.listShows(decodeURIComponent(m[1]))};
   if(method==='GET'&&(m=p.match(/^\/api\/shows\/([^/]+)\/seats$/)))return d.seats(decodeURIComponent(m[1]),u?.id);
   if(method==='POST'&&['/api/register','/api/login'].includes(p)){
@@ -46,6 +47,7 @@ function createApp(options={}){
    ensure(typeof b.currentPassword==='string'&&b.currentPassword.length<=128,400,'Mật khẩu hiện tại không hợp lệ.');ensure(typeof b.newPassword==='string'&&b.newPassword.length>=10&&b.newPassword.length<=128,400,'Mật khẩu mới cần 10–128 ký tự.');rate('password:'+u.id,8);const acc=d.one('SELECT * FROM users WHERE id=?',u.id);ensure(await verifyPassword(b.currentPassword,acc.password_hash),401,'Mật khẩu hiện tại chưa đúng.');const hash=await hashPassword(b.newPassword);d.tx(()=>{d.run('UPDATE users SET password_hash=? WHERE id=?',hash,u.id);d.run('DELETE FROM sessions WHERE user_id=?',u.id);d.audit(u.id,'password.change',u.id);});return login(res,acc);
   }
   if(method==='GET'&&p==='/api/orders')return d.tx(()=>{d.expire();return {orders:d.all('SELECT id FROM orders WHERE user_id=? ORDER BY created_at DESC',u.id).map(o=>d.order(o.id,u))};});
+  if(method==='POST'&&(m=p.match(/^\/api\/development\/orders\/([^/]+)\/pay$/))){ensure(devPayments,404,'Không có API này.');rate('dev-payment:'+u.id,30);return simulatePayment(d,u,m[1]);}
   if(method==='POST'&&p==='/api/orders')return d.createOrder(u,b,req.headers['idempotency-key']);
   if((m=p.match(/^\/api\/orders\/([^/]+)(?:\/(report-transfer|cancel|refund))?$/))){const id=m[1];if(method==='GET'&&!m[2])return d.tx(()=>{d.expire();return d.order(id,u);});if(method==='POST'&&m[2]==='report-transfer')return payments.report(u,id);if(method==='POST'&&m[2]==='cancel')return d.cancel(u,id);if(method==='POST'&&m[2]==='refund')return d.requestRefund(u,id,b);}
   if(method==='GET'&&p==='/api/box')return d.tx(()=>d.box(u));
@@ -86,8 +88,8 @@ function createApp(options={}){
  }
  const root=path.resolve(__dirname,'../dist');
  const server=http.createServer(async(req,res)=>{
-  res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('X-Frame-Options','DENY');res.setHeader('Referrer-Policy','same-origin');
-  res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; frame-src https://www.youtube-nocookie.com; connect-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'");
+  res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('X-Frame-Options','DENY');res.setHeader('Referrer-Policy','strict-origin-when-cross-origin');
+  res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self' https://www.youtube.com https://s.ytimg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; frame-src https://www.youtube-nocookie.com; connect-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'");
   try{const url=new URL(req.url,'http://localhost');if(url.pathname.startsWith('/api/')){res.setHeader('Cache-Control','no-store');const result=await api(req,res,url);if(res.writableEnded)return;res.setHeader('Content-Type','application/json; charset=utf-8');res.end(JSON.stringify(result));return;}
    ensure(['GET','HEAD'].includes(req.method),405,'Phương thức không hợp lệ.');const pathname=decodeURIComponent(url.pathname==='/'?'/index.html':url.pathname);const filename=path.resolve(root,'.'+pathname);ensure(filename.startsWith(root+path.sep),403,'Không được truy cập.');const ext=path.extname(filename);ensure(['.html','.js','.css','.png','.jpg','.jpeg','.webp','.svg','.ico'].includes(ext),404,'Không tìm thấy file.');const contents=await fs.promises.readFile(filename);res.setHeader('Content-Type',({'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.svg':'image/svg+xml','.webp':'image/webp'})[ext]||'application/octet-stream');res.setHeader('Cache-Control','no-cache');res.end(req.method==='HEAD'?undefined:contents);
   }catch(e){const conflict=String(e.code||'').includes('CONSTRAINT')||/UNIQUE constraint|FOREIGN KEY constraint|CHECK constraint/.test(e.message);res.statusCode=e.status||(e.code==='ENOENT'?404:conflict?409:500);res.setHeader('Content-Type','application/json; charset=utf-8');if(res.statusCode===500)console.error('Request failed:',e.message);res.end(JSON.stringify({error:res.statusCode===500?'Lỗi máy chủ. Vui lòng thử lại.':conflict?'Dữ liệu trùng hoặc vi phạm ràng buộc.':e.message}));}
