@@ -45,9 +45,9 @@ Khôi phục mật khẩu: nút **Quên mật khẩu?** ở đăng nhập, yêu 
 
 ## Kiểm thử lịch tuần, concert và ưu đãi
 
-Chạy ` .\alove.cmd dev ` rồi mở **http://127.0.0.1:4174**. Chế độ này tự tạo database riêng `data/alove-development.sqlite`, seed ba phim hư cấu và lịch hai tuần, không đọc `.env.cloud.local` hay đổi dữ liệu online. Đăng ký tài khoản thử → lọc phim → chọn ngày/suất → chọn vé → tạo đơn → **Giả lập thanh toán thành công** → vào Ưu đãi & AloVé để mở túi và dùng voucher. Không chuyển tiền thật. Cổng 4174 chỉ nghe loopback.
+Chạy ` .\alove.cmd dev ` rồi mở **http://127.0.0.1:4174**. Chế độ này tự tạo database riêng `data/alove-development.sqlite`, seed phim thật theo nguồn Galaxy và lịch trải nghiệm hai tuần, không đọc `.env.cloud.local` hay đổi dữ liệu online. Đăng ký tài khoản thử → lọc phim → chọn ngày/suất → chọn vé → tạo đơn → **Giả lập thanh toán thành công** → vào Ưu đãi & AloVé để mở túi và dùng voucher. Không chuyển tiền thật. Cổng 4174 chỉ nghe loopback.
 
-Để bổ sung phim mẫu và lịch bảy ngày cho database đang vận hành: ` .\alove.cmd seed-experience `. Lệnh chỉ thêm ID/lịch mẫu chưa có, không xóa hoặc ghi đè bản ghi cũ. Các phim hư cấu có nhãn DỮ LIỆU MẪU.
+Để bổ sung phim mẫu và lịch bảy ngày cho database đang vận hành: ` .\alove.cmd seed-experience `. Lệnh hiện bổ sung danh mục phim thật cho Hà Nội/Ninh Bình và lịch trải nghiệm; ngừng hiển thị ba phim hư cấu cũ nhưng giữ nguyên đơn/vé đã có.
 
 Bản online/production không có nút hoặc API thanh toán thử. Phải dùng xác nhận thanh toán thật qua cơ chế đã cấu hình để được tính đơn mua/lượt mở. Không dùng đơn giữ chỗ hoặc nút “Tôi đã chuyển khoản” để tính quyền lợi.
 
@@ -56,3 +56,5 @@ Bản online/production không có nút hoặc API thanh toán thử. Phải dù
 Admin vào **Thử AloVé → Nhận 5 lượt thử → Mở túi thử**. Lượt, kết quả, thử nhận quà và tính voucher được lưu riêng, không trừ tồn quà thật hoặc tạo voucher/quà có thể dùng. Mục **Kiểm tra chức năng** mở hồ sơ, trang soát vé, website khách và hướng dẫn kiểm thử thanh toán ở môi trường development. Tài khoản admin không tự có lượt mở thật.
 
 Vào **Thông báo khách hàng → Soạn thông báo → Lưu bản nháp → Xem lại / Gửi**, chọn xác nhận đối tượng rồi bấm **Gửi cho tất cả khách hàng**. Khách thấy biểu tượng chuông góc phải, số chưa đọc và hộp thông báo; tự kiểm tra khoảng 30 giây khi web đang hiển thị, hoặc cập nhật khi mở chuông/đăng nhập lại. Chỉ là thông báo trong web, không phải push hệ điều hành hay email. Không có nội dung nào được tự gửi khi triển khai.
+
+Danh mục Hà Nội & Ninh Bình: mỗi nơi **8 phim thật** đã đối chiếu Galaxy Cinema ngày 06/12/2026, poster gốc lưu trong assets, có nguồn từng phim và trailer khi nguồn cung cấp. Chạy ` .\alove.cmd seed-real-cities ` để bổ sung; chạy lại không ghi đè thông tin/giá/tồn đã sửa. Lịch và giá do Alove tạo vẫn gắn cờ thử nghiệm, không đại diện lịch/giá chính thức của Galaxy/Lotte/CGV.

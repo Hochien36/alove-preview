@@ -1,8 +1,8 @@
 'use strict';
 const {randomUUID}=require('node:crypto');const {ensure,text,integer,token}=require('./security.cjs');
-function seedConcessions(db){
+function seedConcessions(db,venueIds=['sample-venue','sample-movies-venue']){
  const items=[['popcorn','Bắp caramel','Một phần bắp caramel cỡ vừa.','popcorn',45000],['cola','Nước cola','Một ly nước ngọt cỡ vừa.','drink',25000],['water','Nước suối','Một chai nước suối.','drink',20000],['combo-one','Combo 1 bắp + 1 nước','Một bắp caramel và một ly cola.','combo',70000],['combo-two','Combo 1 bắp + 2 nước','Một bắp caramel và hai ly cola.','combo',100000]];
- let created=0;for(const venue of db.prepare("SELECT id FROM venues WHERE id IN ('sample-venue','sample-movies-venue')").all())for(const [key,name,description,kind,price] of items)created+=db.prepare('INSERT OR IGNORE INTO concessions(id,venue_id,name,description,kind,price,stock,is_sample) VALUES(?,?,?,?,?,?,40,1)').run(venue.id+'-'+key,venue.id,name,description,kind,price).changes;return {created};
+ let created=0;for(const venue of db.prepare('SELECT id FROM venues WHERE id IN ('+venueIds.map(()=>'?').join(',')+')').all(...venueIds))for(const [key,name,description,kind,price] of items)created+=db.prepare('INSERT OR IGNORE INTO concessions(id,venue_id,name,description,kind,price,stock,is_sample) VALUES(?,?,?,?,?,?,40,1)').run(venue.id+'-'+key,venue.id,name,description,kind,price).changes;return {created};
 }
 function concessions(d){const {one,all,run,now,audit}=d;
  function selection(value=[]){ensure(Array.isArray(value)&&value.length<=10,400,'Danh sách bắp nước không hợp lệ.');const ids=new Set();let total=0;const result=value.map(p=>{ensure(p&&typeof p==='object',400,'Sản phẩm không hợp lệ.');const productId=text(p.productId,'Mã bắp nước',160);ensure(!ids.has(productId),400,'Sản phẩm bị lặp.');ids.add(productId);const quantity=integer(p.quantity,'Số lượng',1,10);total+=quantity;return {productId,quantity};});ensure(total<=20,400,'Tối đa 20 phần bắp nước mỗi đơn.');return result.sort((a,b)=>a.productId.localeCompare(b.productId));}

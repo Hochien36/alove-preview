@@ -222,3 +222,11 @@ Sửa liên kết account-button: role admin từ phiên API mở #admin, khách
 - Đã xác minh tài khoản quản trị thật vẫn role admin và có 0 lượt thật; chưa tự cấp lượt, đổi quyền hay mở quà cho tài khoản đó. Sao lưu database online trước migration.
 
 Online commit dccc8d2: Render Live, health 200, migration PostgreSQL 003 áp dụng. Fixture admin được cấp/mở/nhận quà thử riêng, không tạo đơn/voucher/quà/lượt thật; customer bị chặn các API admin. Bản nháp không có trong inbox khách, publish confirmAudience=false bị từ chối. Không publish bản tin nào lên production. Fixture đã dọn, người dùng trước/sau đều 10, tài khoản thực không đổi. Báo cáo notifications-live.json; database đã sao lưu trước migration.
+
+## Phim thật cho Hà Nội & Ninh Bình — 06/12/2026
+
+Đọc dữ liệu hiện tại từ trang Galaxy chính thức của 8 phim, không dùng kết quả cache cũ để nhầm phiên bản Look Back hay đợt chiếu lại Dune. Snapshot metadata/source URL/ngày kiểm tra được lưu trong real-city-films.json; mô tả diễn giải, 8 poster JPEG gốc cục bộ. Kiến Lé không có trailer trong nguồn nên giữ null.
+
+Backend SQLite + PostgreSQL **106/106 đạt, không bỏ qua**. Seed 8 phim thật, 16 phòng, 1920 ghế, 10 sản phẩm thử, lịch hai tuần; chạy lặp không trùng, archive 3 phim hư cấu giữ nguyên đơn đã trả tiền và vé. Browser PostgreSQL luồng thành phố **5 nhóm đạt**, hồi quy **38 nhóm đạt**: mỗi thành phố đúng 8 phim, ảnh tải đủ, lọc 7 ngày, chọn đúng suất Ninh Bình, link nguồn, ghế/bắp nước/checkout, reset và mobile không tràn. Không lỗi JavaScript. Build/check **47 assets** đạt.
+
+Lịch/giá là trải nghiệm riêng của Alove và is_sample=1, không giả vờ lịch vé chính thức của các chuỗi rạp nguồn. Báo cáo real-cities-tests.txt, real-city-browser-report.json; ảnh real-city-hanoi.png, real-city-ninhbinh.png, real-city-mobile.png.
