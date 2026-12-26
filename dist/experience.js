@@ -17,5 +17,49 @@ function calendarMarkup(){const c=detailCalendar,first=dayStamp(c.week),days=Arr
 function bindCalendar(){document.querySelectorAll('[data-date]').forEach(b=>b.onclick=()=>{detailCalendar.day=b.dataset.date;refreshCalendar();});document.querySelectorAll('[data-week]').forEach(b=>b.onclick=()=>{detailCalendar.week=vnDay(dayStamp(detailCalendar.week)+Number(b.dataset.week)*7*86400000);detailCalendar.day=firstDayWithShows(detailCalendar.shows,detailCalendar.week);refreshCalendar();});document.querySelectorAll('[data-show]').forEach(b=>b.onclick=()=>requireAuth(()=>startBooking(b.dataset.show)));}
 function refreshCalendar(){$('#schedule-calendar').innerHTML=calendarMarkup();bindCalendar();}
 function initialCalendar(shows){const today=vnDay(Date.now()+catalogClockOffset),city=$('#city').value,candidates=shows.filter(s=>city==='all'||normalized(s.city).includes(normalized(city)));const day=candidates.length?vnDay(candidates[0].starts_at):today;detailCalendar={shows:candidates,day,week:day,today};return `<div id="schedule-calendar">${calendarMarkup()}</div>`;}
-function concertSeatsMarkup(){const {concertLayout:layout,seats}=booking.data;if(!layout)return '';if(layout.venueMap&&!layout.zones.some(z=>z.tier===booking.focusTier))booking.focusTier=layout.zones[0]?.tier;const displayed=layout.venueMap?layout.zones.filter(z=>z.tier===booking.focusTier):layout.zones;return `<section class="concert-map">${layout.venueMap?venueMapMarkup(layout.venueMap,layout.zones,booking.focusTier):`<div class="concert-stage">${esc(layout.stage)}</div>`}<p class="notice">${layout.isSample?'Sức chứa và vị trí chọn dưới đây là mô phỏng Alove. Mã SIM không phải số ghế tại địa điểm thật. ':''}Khu đứng chọn số lượng; khu ngồi chọn vị trí thử. Giá và tồn vé do máy chủ cung cấp.</p><div class="concert-zones ${layout.venueMap?'mapped-selection':''}">${displayed.map(z=>{const selected=seats.filter(s=>s.tier===z.tier&&booking.seats.includes(s.id)),units=seats.filter(s=>s.tier===z.tier);return `<section class="concert-zone zone-${esc(z.tier)}" data-zone="${esc(z.tier)}"><div class="zone-heading"><h3>${esc(z.name)}</h3><strong>${money(z.price)}</strong></div><p>${z.available?'Còn '+z.available+'/'+z.capacity+' vé thử':'Hết vé thử khả dụng'} · ${z.held} đang giữ · ${z.sold} đã bán</p>${z.mode==='standing'?`<p>Khu đứng không có ghế cố định.</p><div class="standing-quantity"><button type="button" class="btn secondary" data-standing="${esc(z.tier)}" data-delta="-1" aria-label="Giảm vé ${esc(z.name)}" ${!selected.length?'disabled':''}>−</button><strong>${selected.length} vé</strong><button type="button" class="btn primary" data-standing="${esc(z.tier)}" data-delta="1" aria-label="Thêm vé ${esc(z.name)}" ${selected.length>=z.available||booking.seats.length>=booking.data.maxSelectable?'disabled':''}>+</button></div>`:`<div class="concert-seat-grid">${units.map(s=>`<button type="button" class="seat ${booking.seats.includes(s.id)?'selected':''} ${s.state==='sold'?'sold':s.state==='held'?'held':''}" data-seat="${esc(s.id)}" ${s.state!=='available'?'disabled':''} aria-label="${esc(s.label)} · ${esc(z.name)} · ${s.state}">${esc(s.label)}</button>`).join('')}</div>`}</section>`;}).join('')}</div>${layout.venueMap?`<p class="notice">Đang chọn: ${layout.zones.map(z=>{const n=seats.filter(s=>s.tier===z.tier&&booking.seats.includes(s.id)).length;return n?esc(z.name)+' × '+n:'';}).filter(Boolean).join(' · ')||'Chưa chọn vé'}. Có thể đổi khu trên sơ đồ để chọn thêm.</p>`:''}</section>`;}
+function concertSeatsMarkup(){
+ const {concertLayout:layout}=booking.data;
+ if(!layout)return '';
+ if(layout.venueMap&&!layout.zones.some(zone=>zone.tier===booking.focusTier))booking.focusTier=layout.zones[0]?.tier;
+ const zones=layout.venueMap?layout.zones.filter(zone=>zone.tier===booking.focusTier):layout.zones;
+ const legend=`<div class="seat-legend" aria-label="Trạng thái ghế"><span>Trống</span><span class="picked">Đang chọn</span><span class="held-key">Đang giữ</span><span class="sold">Đã bán</span></div>`;
+ const plan=`<div class="concert-plan"><div class="concert-stage">${esc(layout.stage)}</div><div class="concert-direction" aria-hidden="true"><span>↑</span> Hướng nhìn về sân khấu</div><div class="concert-zones">${zones.map(concertZoneMarkup).join('')}</div></div>`;
+ return `<section class="concert-map" aria-label="Sơ đồ và vị trí vé">
+  <div class="concert-map-title"><div><h3>Sơ đồ khu vé</h3><p>${layout.venueMap?'Chọn một khu trên sơ đồ để xem chỗ còn trống.':'Bấm số ghế trong khu ngồi hoặc chọn số lượng ở khu đứng.'}</p></div>${layout.isSample?'<span>Sơ đồ mô phỏng</span>':''}</div>
+  ${layout.venueMap?venueMapMarkup(layout.venueMap,layout.zones,booking.focusTier)+`<div class="concert-zones mapped-selection">${zones.map(concertZoneMarkup).join('')}</div>`:plan}
+  ${zones.some(zone=>zone.mode==='seated')?legend:''}
+ </section>`;
+}
+function concertZoneMarkup(zone){
+ const units=booking.data.seats.filter(seat=>seat.tier===zone.tier);
+ const selected=units.filter(seat=>booking.seats.includes(seat.id));
+ const tier=esc(zone.tier),name=esc(zone.name);
+ const controls=zone.mode==='standing'? `<div class="concert-standing">
+  <p>Khu đứng tự do</p>
+  <div class="standing-quantity"><button type="button" class="btn secondary" data-standing="${tier}" data-delta="-1" aria-label="Giảm vé ${name}" ${!selected.length?'disabled':''}>−</button><strong>${selected.length} vé</strong><button type="button" class="btn primary" data-standing="${tier}" data-delta="1" aria-label="Thêm vé ${name}" ${selected.length>=zone.available||booking.seats.length>=booking.data.maxSelectable?'disabled':''}>+</button></div>
+ </div>`:`<div class="concert-seat-grid" style="--seat-columns:${Math.max(1,Math.min(units.length,units.length===12?6:10))}">${units.map(seat=>{
+  const picked=booking.seats.includes(seat.id);
+  const state=seat.state==='sold'?'Đã bán':seat.state==='held'?'Đang giữ':picked?'Đang chọn':'Trống';
+  return `<button type="button" class="seat ${picked?'selected':''} ${seat.state==='sold'?'sold':seat.state==='held'?'held':''}" data-seat="${esc(seat.id)}" ${seat.state!=='available'?'disabled':''} aria-pressed="${picked}" aria-label="Ghế ${esc(seat.label)} · ${name} · ${state}">${esc(seat.label)}</button>`;
+ }).join('')}</div>`;
+ return `<section class="concert-zone zone-${tier}" data-zone="${tier}">
+  <div class="zone-heading"><div><h4>${name}</h4><span>${zone.available?'Còn '+zone.available+' vé':'Hết vé'}</span></div><strong>${money(zone.price)} <small>/ vé</small></strong></div>
+  ${controls}
+ </section>`;
+}
+function concertSelectionMarkup(){
+ const {concertLayout:layout,seats,show}=booking.data;
+ const selected=seats.filter(seat=>booking.seats.includes(seat.id));
+ const total=selected.reduce((sum,seat)=>sum+(show.prices[seat.tier]||0),0);
+ const groups=(layout?.zones||[]).map(zone=>{
+  const tickets=selected.filter(seat=>seat.tier===zone.tier);
+  if(!tickets.length)return '';
+  const detail=zone.mode==='standing'?`${tickets.length} vé đứng`:`Ghế ${tickets.map(seat=>esc(seat.label)).join(', ')}`;
+  return `<li><div><strong>${esc(zone.name)}</strong><small>${detail}</small></div><b>${money(tickets.length*zone.price)}</b></li>`;
+ }).join('');
+ return `<div class="concert-selection" aria-live="polite"><p id="seat-selection">${selected.length} vé được chọn</p>
+  ${groups?`<ul>${groups}</ul>`:'<p>Chọn ghế hoặc vé đứng trên sơ đồ.</p>'}
+  <div class="concert-total"><span>Tạm tính trước ưu đãi</span><strong>${money(total)}</strong></div>
+ </div>`;
+}
 function bindStanding(){document.querySelectorAll('[data-standing]').forEach(b=>b.onclick=()=>{const tier=b.dataset.standing,units=booking.data.seats.filter(s=>s.tier===tier),selected=units.filter(s=>booking.seats.includes(s.id));booking.promo=$('#promo-input').value;if(b.dataset.delta==='-1'){if(selected.length)booking.seats=booking.seats.filter(id=>id!==selected.at(-1).id);}else{const unit=units.find(s=>s.state==='available'&&!booking.seats.includes(s.id));if(!unit||booking.seats.length>=booking.data.maxSelectable)return;booking.seats.push(unit.id);}renderSeats();});}
