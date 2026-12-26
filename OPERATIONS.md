@@ -31,12 +31,12 @@ Database: `data/alove.sqlite`, ngoài thư mục public. Dừng/mở lại serve
 - AloVé tự thưởng lượt từ đơn đã xác nhận và lần soát vé đầu tiên. Có 6 sticker tải PNG, voucher 10%/20% và quà đủ bộ; quà demo cũ được lưu lịch sử nhưng ngừng quay mới. Combo/vé miễn phí chưa bật vì chưa có tồn kho/ngân sách xác nhận. Không bán lượt mở. Xem [quy tắc AloVé và xử lý hoàn](LOYALTY.md).
 - Standard/VIP/VVIP theo hạng ghế; U22 dùng cùng kho ghế Standard ở suất phim có giá U22 và tài khoản đã được quản trị xác minh. Đăng ký không tự đủ điều kiện U22.
 - `ALOVE10`: giảm 10%, tối đa 50.000đ, từ 100.000đ, tính ở server; giữ mã từ bản demo cũ.
-- Poster/trailer/font còn dùng nguồn ngoài như trước; cần mạng để tải đầy đủ. Đăng nhập, tính giá, giữ ghế, thanh toán, phát vé và kết quả mở túi không gọi dịch vụ bên ngoài.
+- Giao diện công khai dùng minh họa Alove tự thiết kế và liên kết nguồn thông tin sự kiện. Poster, banner và trailer bên thứ ba chưa xác minh quyền sử dụng không được phân phối hoặc nhúng. Ảnh bắp nước giữ theo giấy phép và nguồn ghi trong `dist/assets/food/CREDITS.md`.
 
 ## Đặt vé và đối soát chuyển khoản
 
 1. Khách đăng ký/đăng nhập, chọn sự kiện và suất đang mở.
-2. Chọn tối đa 6 ghế, mã ưu đãi nếu có, bấm **Giữ ghế & tạo đơn**. Lựa chọn trên màn hình trước đó chưa giữ ghế. Server kiểm tra tồn và tính tiền trong transaction.
+2. Chọn tối đa 6 ghế mỗi đơn, nhập mã ưu đãi nếu có rồi bấm **Giữ ghế & tạo đơn**. Với concert, giới hạn 6 vé tính theo tài khoản cho mỗi suất, cộng các vé đang giữ và đã bán. Lựa chọn trên màn hình trước đó chưa giữ ghế. Server kiểm tra tồn và tính tiền trong transaction.
 3. Đơn giữ ghế mặc định 300 giây. Màn hình hiện ngân hàng, chủ tài khoản, số tài khoản, số tiền, mã đơn, nội dung chuyển khoản riêng và nút sao chép.
 4. Ảnh gốc giữ nguyên ở `dist/assets/bank-qr-original.png`, SHA-256 `4FEE8EAD6D2175C8FACEFA6588EA5DAFDEF86E43C6F99F76BEC1BDE013912064`. Bản cắt chỉ còn QR ở `dist/assets/bank-qr-cropped.png`; đã giải mã bằng jsQR và đối chiếu nội dung trùng bản gốc, không đoán payload hoặc vẽ lại ảnh gốc.
 5. Màn thanh toán dùng QR riêng cho đơn, tạo cục bộ từ đúng BIN/tài khoản đã giải mã (Techcombank `970407`, tài khoản `19075170299011`), tiền sau giảm giá và nội dung chuyển khoản riêng. Mã QR mới sẽ khác ma trận của mã gốc vì đã thêm tiền/nội dung; tài khoản nhận giữ đúng theo cấu hình. Khách quét hoặc tải PNG 640×640, kiểm tra tên chủ tài khoản trong ứng dụng ngân hàng rồi xác nhận chuyển. Không gọi API tạo ảnh hay dịch vụ trả phí. QR ngân hàng lưu bên ngoài web không tự hết hiệu lực; đơn hết hạn trên web sẽ ẩn QR và khoản chuyển đến trễ vẫn cần đối soát.
@@ -178,13 +178,13 @@ API/storage test dùng database tạm. Browser test dùng cổng 4187/database t
 - `dist/app.js`: renderer danh mục/banner cũ; `dist/live.js`: gọi API; `dist/admin.js`: quản trị; `dist/live.css`: bổ sung thiết kế cũ. WebMCP tìm sự kiện được giữ khi trình duyệt hỗ trợ.
 - `scripts/manage.cjs`: migrate/seed/admin/backup/restore. `tests/`: API, storage, nhiều tiến trình, browser. `legacy/`: bản demo cũ.
 
-Email, OTP, Google/Apple và cổng thanh toán chưa cấu hình; không giả vờ gửi email/thu tiền. Placeholder trong `.env.example`; điền biến không tự bật tích hợp. Quên mật khẩu có yêu cầu qua web và quản trị cấp liên kết riêng sau khi xác minh; chưa có gửi email tự động.
+Quên mật khẩu có yêu cầu qua web và quản trị cấp liên kết riêng sau khi xác minh. Email xác nhận hoàn tiền chỉ bật cho đơn thật khi đặt `EMAIL_PROVIDER=resend`, `RESEND_API_KEY` và `REFUND_EMAIL_FROM` với tên miền người gửi đã xác minh. Khi quản trị ghi nhận đã hoàn tiền, máy chủ lưu việc gửi email cùng giao dịch rồi xử lý riêng sau khi lưu. Đơn thử nghiệm không gửi email.
 
 Đã có bản preview Render + Neon; xem DEPLOY-FREE.md. `.openai/hosting.json` là cấu hình hosting tĩnh của bản demo: chỉ đưa `dist` lên hosting tĩnh không chạy được backend/database. Bản đầy đủ cần tiến trình Node và ổ lưu bền vững. Tên miền, máy chủ online, backup, email/SMS, cổng thanh toán có thể phát sinh phí/thay giới hạn; chỉ xem xét khi chủ dự án yêu cầu, không coi free tier là miễn phí mãi.
 
 ## Nguồn
 
-Giữ credit poster/trailer trong `dist/catalog.js` và `legacy/README-demo.md`; tài nguyên thuộc chủ sở hữu tương ứng. QR vé dùng `qrcode-generator` 1.4.4/MIT có sẵn, không vẽ lại QR ngân hàng bằng thư viện đó.
+Lưu nguồn poster/trailer cũ để đối chiếu trong dữ liệu danh mục và `legacy/README-demo.md`. Bản web công khai không nhúng hoặc phân phối các tài sản sự kiện chưa xác minh quyền. QR vé dùng `qrcode-generator` 1.4.4/MIT có sẵn, không vẽ lại QR ngân hàng bằng thư viện đó.
 
 Tài liệu chính thức: [Node.js SQLite](https://nodejs.org/docs/latest-v24.x/api/sqlite.html), [Node.js crypto/scrypt](https://nodejs.org/docs/latest-v24.x/api/crypto.html), [SQLite transactions](https://www.sqlite.org/lang_transaction.html), [VietQR.io: tạo QR offline và vector tham khảo](https://www.vietqr.io/danh-sach-api/link-tao-ma-nhanh/api-tao-ma-qr). Transaction trong hệ thống đồng bộ, không có mạng/await giữa BEGIN và COMMIT. Test QR dùng jsQR 1.4.0 (Apache-2.0) vendored trong `tests/vendor/`, kèm license; chỉ phục vụ kiểm thử, không chạy trong web. Browser test giải mã PNG cần `pngjs` miễn phí có sẵn trong runtime hiện tại, hoặc đặt `ALOVE_PNGJS_PATH` trên máy khác. Không gọi API VietQR bên ngoài khi vận hành.
 
@@ -198,7 +198,7 @@ Liên kết ngẫu nhiên 256 bit, database chỉ lưu SHA-256, hết hạn sau 
 
 Nếu quản trị duy nhất quên mật khẩu, chạy ` .\alove.cmd cloud-admin hochien230905@gmail.com ` trong thư mục dự án đã có `.env.cloud.local`; nhập mật khẩu mới ở lời nhắc ẩn. Với SQLite cục bộ dùng ` .\alove.cmd admin EMAIL `. Không nhập mật khẩu thành lệnh PowerShell, không gửi bí mật vào chat.
 
-Chưa tích hợp gửi email. Luồng hiện tại cần quản trị xác minh và chuyển liên kết thủ công; không báo đã gửi email. Dịch vụ gửi email qua HTTPS có thể bổ sung sau khi chủ dự án yêu cầu và đánh giá giới hạn/chi phí. Không cấu hình SMTP hoặc tài khoản dịch vụ ngoài trong thay đổi này. Backup chuyển dữ liệu JSONL hiện không xuất phiên đăng nhập, giới hạn thử hoặc yêu cầu/token khôi phục; sau khôi phục backup khách cần yêu cầu mới. Backup SQLite nguyên file chứa các bảng này nên phải giữ riêng và bảo vệ file backup.
+Luồng khôi phục vẫn cần quản trị xác minh và chuyển liên kết thủ công. Cấu hình email hoàn tiền không gửi liên kết khôi phục. Dịch vụ gửi email qua HTTPS có thể bổ sung sau khi chủ dự án yêu cầu và đánh giá giới hạn/chi phí. Không cấu hình SMTP hoặc tài khoản dịch vụ ngoài trong thay đổi này. Backup chuyển dữ liệu JSONL hiện không xuất phiên đăng nhập, giới hạn thử hoặc yêu cầu/token khôi phục; sau khôi phục backup khách cần yêu cầu mới. Backup SQLite nguyên file chứa các bảng này nên phải giữ riêng và bảo vệ file backup.
 
 Migration SQLite 007 tương ứng PostgreSQL 002. Không sửa baseline PostgreSQL 001 đã áp dụng; generator chỉ dựng lại SQLite 001–006.
 
@@ -208,7 +208,7 @@ Bộ lọc thời gian/địa điểm xét cùng một suất đang mở trong `
 
 Concert dùng `events.data.concertZones` nếu có, ví dụ `[{"tier":"standard","name":"GA","mode":"standing"},{"tier":"vip","name":"VIP","mode":"seated"}]`, và `stageLabel` cho tên sân khấu. Số lượng/giá/tồn thực lấy từ seats + prices + inventory của suất. Dữ liệu thiếu mô hình mặc định là khu ngồi; các phòng mẫu `sample-*` được định nghĩa GA đứng, VIP/VVIP ngồi và gắn nhãn mô phỏng. Mỗi vé đứng vẫn có một ID tồn kho nội bộ để tận dụng transaction/unique chống vượt sức chứa, không phải số ghế thực. Không đổi ID/nhãn ghế đã bán; không có bắp/nước/U22 cho concert. Có thể cập nhật `data` qua API quản trị; sơ đồ địa điểm thật cần chủ sự kiện cung cấp.
 
-Trailer nhận URL watch/youtu.be/embed/shorts/live; iframe có origin, playsinline, enablejsapi, referrerpolicy strict-origin-when-cross-origin. Server gửi cùng Referrer-Policy thay cho same-origin vốn làm mất Referer ngoài trang. YouTube IFrame API onError 101/150 báo chủ video chặn nhúng, 100 báo video gỡ/riêng tư, 153 báo thông tin định danh trang. Nút mở YouTube luôn có với ID hợp lệ, timeout/mất mạng có thông báo. Không thể vượt cấm nhúng, giới hạn vùng/tuổi hoặc mạng của YouTube. Tham khảo https://developers.google.com/youtube/iframe_api_reference#onError .
+Trang chi tiết giữ liên kết đến nguồn sự kiện. Bản web công khai dùng thẻ minh họa Alove thay cho poster hoặc video chưa xác minh quyền sử dụng.
 
 ## Thanh toán giả lập chỉ cho phát triển
 
@@ -226,7 +226,7 @@ Migration SQLite 008 và PostgreSQL 003 thêm bảng, không sửa/xóa bảng h
 
 ## Danh mục phim thật Hà Nội/Ninh Bình — 06/12/2026
 
-`server/real-city-films.json` là snapshot đã đọc từng trang Galaxy chính thức: Trại Giam Hạnh Phúc, Con Mắt Thứ Ba, Bắt Cá Ba Tay, Ma Mút Con Vượt Kỷ Băng Hà, Kiến Lé Phiêu Lưu Ké, Túy Đao Độc Hành, Look Back: Liệu Ta Có Dám Nhìn Lại, Dune: Hành Tinh Cát - Phần Hai. Có sourceUrl/sourceCheckedAt/posterSourceUrl, metadata phim và mô tả diễn giải ngắn; poster gốc được lưu cục bộ, không tự vẽ ảnh. Dune ghi rõ đợt chiếu lại. Kiến Lé chưa có URL trailer trong nguồn tại thời điểm lấy dữ liệu nên không gắn video suy đoán.
+`server/real-city-films.json` là snapshot đã đọc từng trang Galaxy chính thức: Trại Giam Hạnh Phúc, Con Mắt Thứ Ba, Bắt Cá Ba Tay, Ma Mút Con Vượt Kỷ Băng Hà, Kiến Lé Phiêu Lưu Ké, Túy Đao Độc Hành, Look Back: Liệu Ta Có Dám Nhìn Lại, Dune: Hành Tinh Cát - Phần Hai. Có sourceUrl/sourceCheckedAt/posterSourceUrl, metadata phim và mô tả diễn giải ngắn; giao diện dùng minh họa chữ Alove và giữ liên kết nguồn. Dune ghi rõ đợt chiếu lại. Kiến Lé chưa có URL trailer trong nguồn tại thời điểm lấy dữ liệu nên không gắn video suy đoán.
 
 Lệnh `seed-real-cities` (và alias `seed-experience` hiện tại) dùng transaction, chỉ INSERT OR IGNORE các ID được quản lý, thêm 8 phim chung với hai địa điểm Alove riêng ở Hà Nội và Ninh Bình, mỗi phim một phòng 120 ghế, giá/hạng vé, đồ ăn thử và lịch 14 ngày. Lịch không trùng trong cùng phòng; bộ lọc thành phố giới hạn luôn lịch ở hộp chọn suất. Giá, lịch và địa điểm đều là dữ liệu trải nghiệm của Alove, không mạo nhận lịch rạp nguồn hoặc liên kết bán vé thương mại. Không gọi crawler/API bên ngoài khi chạy web.
 

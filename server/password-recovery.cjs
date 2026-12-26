@@ -11,6 +11,11 @@ function passwordRecovery(d,origin){
  function valid(raw){ensure(typeof raw==='string'&&/^[A-Za-z0-9_-]{43}$/.test(raw),400,'Liên kết không hợp lệ, đã dùng hoặc hết hạn.');const row=d.one('SELECT t.*,u.active FROM password_reset_tokens t JOIN users u ON u.id=t.user_id WHERE t.token_hash=?',digest(raw));ensure(row&&row.active&&!row.used_at&&!row.revoked_at&&row.expires_at>d.now(),400,'Liên kết không hợp lệ, đã dùng hoặc hết hạn.');return row;}
  function inspect(raw){const r=valid(raw);return {valid:true,expiresAt:r.expires_at};}
  async function reset(b){ensure(typeof b.password==='string'&&b.password.length>=12&&b.password.length<=128,400,'Mật khẩu mới cần 12–128 ký tự.');ensure(b.password===b.confirmPassword,400,'Mật khẩu nhập lại chưa khớp.');valid(b.token);const hash=await hashPassword(b.password);return d.tx(()=>{const r=valid(b.token);ensure(d.run('UPDATE password_reset_tokens SET used_at=? WHERE token_hash=? AND used_at IS NULL AND revoked_at IS NULL AND expires_at>?',d.now(),r.token_hash,d.now()).changes===1,409,'Liên kết đã được sử dụng.');d.run('UPDATE users SET password_hash=? WHERE id=?',hash,r.user_id);d.run('DELETE FROM sessions WHERE user_id=?',r.user_id);d.run('UPDATE password_reset_tokens SET revoked_at=? WHERE user_id=? AND token_hash<>? AND used_at IS NULL AND revoked_at IS NULL',d.now(),r.user_id,r.token_hash);d.run("UPDATE password_recovery_requests SET status='resolved',updated_at=? WHERE id=?",d.now(),r.request_id);d.audit(r.user_id,'password.reset',r.request_id);return {ok:true,message:'Đã đặt lại mật khẩu và kết thúc các phiên đăng nhập cũ. Vui lòng đăng nhập lại.'};});}
- return {request,details,review,inspect,reset,expire};
+ function revokeForPasswordChange(userId){
+  const time=d.now();
+  d.run('UPDATE password_reset_tokens SET revoked_at=? WHERE user_id=? AND used_at IS NULL AND revoked_at IS NULL',time,userId);
+  d.run("UPDATE password_recovery_requests SET status='rejected',updated_at=? WHERE user_id=? AND status IN ('pending','link_issued')",time,userId);
+ }
+ return {request,details,review,inspect,reset,expire,revokeForPasswordChange};
 }
 module.exports={passwordRecovery};

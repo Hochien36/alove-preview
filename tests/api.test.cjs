@@ -31,6 +31,38 @@ test('Alove: API integration and transactional invariants',async t=>{
  });
  await t.test('order ownership checked on read and mutation',async()=>{const other=order.user_id===alice.user.id?bob:alice;assert.equal((await other.req('/orders/'+order.id)).status,403);assert.equal((await other.req('/orders/'+order.id+'/report-transfer','POST',{})).status,403);});
  await t.test('idempotent order creation and changed-payload rejection',async()=>{const key=randomUUID();const o=await make(alice,[seat(2)],{},key);assert.equal((await make(alice,[seat(2)],{},key)).id,o.id);assert.equal((await alice.req('/orders','POST',{showId:'sample-movie',seats:[seat(3)]},{'Idempotency-Key':key})).status,409);assert.equal(o.total,65000);});
+ await t.test('concert allowance spans multiple orders and is restored on cancellation',async()=>{
+  const showId='sample-concert';
+  const {seats}=await ok(alice,'/shows/'+showId+'/seats');
+  const units=seats.filter(s=>s.state==='available').map(s=>s.id);
+  const checkout=(customer,seats,key=randomUUID())=>customer.req('/orders','POST',{showId,seats},{'Idempotency-Key':key});
+  const key=randomUUID();
+  const first=await checkout(alice,units.slice(0,4),key);
+  const second=await checkout(alice,units.slice(4,6));
+  assert.equal(first.status,200);
+  assert.equal(second.status,200);
+  assert.equal((await checkout(alice,units.slice(0,4),key)).data.id,first.data.id);
+  assert.equal((await ok(alice,'/shows/'+showId+'/seats')).maxSelectable,0);
+  assert.equal((await checkout(alice,[units[6]])).status,409);
+  assert.equal((await ok(bob,'/shows/'+showId+'/seats')).maxSelectable,6);
+  await ok(alice,'/orders/'+second.data.id+'/cancel','POST',{});
+  assert.equal((await ok(alice,'/shows/'+showId+'/seats')).maxSelectable,2);
+  assert.equal((await checkout(alice,[units[6]])).status,200);
+ });
+ await t.test('concurrent checkout for the last VIP ticket creates at most one sale',async()=>{
+  const roomId='qa-last-vip-room',showId='qa-last-vip-show',seatId='qa-last-vip-seat';
+  db.prepare("INSERT INTO rooms(id,venue_id,name) SELECT ?,venue_id,? FROM rooms WHERE id='sample-stage'").run(roomId,'VIP fixture room');
+  db.prepare('INSERT INTO seats(id,room_id,label,tier) VALUES(?,?,?,?)').run(seatId,roomId,'VIP-01','vip');
+  db.prepare("INSERT INTO shows(id,event_id,room_id,starts_at,prices,is_sample) SELECT ?,event_id,?,starts_at,?,1 FROM shows WHERE id='sample-concert'").run(showId,roomId,JSON.stringify({vip:125000}));
+  const checkout=c=>c.req('/orders','POST',{showId,seats:[seatId]},{'Idempotency-Key':randomUUID()});
+  const results=await Promise.all([checkout(alice),checkout(bob)]);
+  assert.deepEqual(results.map(r=>r.status).sort(),[200,409]);
+  const winner=results.find(r=>r.status===200).data;
+  const paid=await approve(winner.id,{receivedAmount:125000});
+  assert.equal(paid.tickets.length,1);
+  assert.equal((await ok(alice,'/shows/'+showId+'/seats')).seats[0].state,'sold');
+  assert.equal((await checkout(bob)).status,409);
+ });
  await t.test('U22 uses verified eligibility and the same physical seat inventory',async()=>{assert.equal((await alice.req('/orders','POST',{showId:'sample-movie',seats:[seat(10)],ticketClass:'u22'},{'Idempotency-Key':randomUUID()})).status,403);db.prepare('UPDATE users SET verified_u22=1 WHERE id=?').run(alice.user.id);const o=await make(alice,[seat(10)],{ticketClass:'u22'});assert.equal(o.total,45000);assert.equal((await bob.req('/orders','POST',{showId:'sample-movie',seats:[seat(10)]},{'Idempotency-Key':randomUUID()})).status,409);});
  await t.test('payment report does not issue tickets; repeated approval issues one ticket',async()=>{
   const owner=order.user_id===alice.user.id?alice:bob;const reported=await ok(owner,'/orders/'+order.id+'/report-transfer','POST',{});assert.equal(reported.status,'awaiting_review');assert.equal(reported.tickets.length,0);const body={decision:'approve',receivedAmount:order.total,bankReference:'BANK-UNIQUE-1',note:'Test fixture only'};const results=await Promise.all([admin.req('/admin/orders/'+order.id+'/review','POST',body),admin.req('/admin/orders/'+order.id+'/review','POST',body)]);assert.deepEqual(results.map(r=>r.status),[200,200]);assert.equal((await ok(owner,'/orders/'+order.id)).tickets.length,1);assert.equal(db.prepare('SELECT COUNT(*) n FROM tickets WHERE order_id=?').get(order.id).n,1);assert.equal(db.prepare('SELECT state FROM inventory WHERE order_id=?').get(order.id).state,'sold');
@@ -66,4 +98,42 @@ test('Alove: API integration and transactional invariants',async t=>{
   const food=(await ok(alice,'/shows/sample-movie/seats')).concessions.find(p=>p.id.endsWith('-water'));db.prepare('UPDATE concessions SET stock=1 WHERE id=?').run(food.id);const buyer=client(1);await register(buyer,'food-racer');const body=seat=>({showId:'sample-movie',seats:[seat],concessions:[{productId:food.id,quantity:1}]});const replies=await Promise.all([alice.req('/orders','POST',body('sample-cinema-B1'),{'Idempotency-Key':randomUUID()}),buyer.req('/orders','POST',body('sample-cinema-B2'),{'Idempotency-Key':randomUUID()})]);assert.deepEqual(replies.map(r=>r.status).sort(),[200,409]);const o=replies.find(r=>r.status===200).data;assert.equal(o.addons_total,20000);const paid=await approve(o.id,{receivedAmount:o.total});assert.ok(paid.concessions.claim);const token='ALOVE-FOOD:'+paid.concessions.claim.token;assert.equal((await staff.req('/staff/concessions/lookup','POST',{token})).status,200);const picked=await Promise.all([staff.req('/staff/concessions/collect','POST',{token,confirmDelivered:true}),admin.req('/staff/concessions/collect','POST',{token,confirmDelivered:true})]);assert.deepEqual(picked.map(r=>r.status).sort(),[200,409]);assert.equal(db.prepare('SELECT stock FROM concessions WHERE id=?').get(food.id).stock,0);
  });
  await t.test('database integrity and persistence on reopen',async()=>{assert.equal(db.prepare('PRAGMA integrity_check').get().integrity_check,'ok');assert.equal(db.prepare('PRAGMA foreign_key_check').all().length,0);const reopened=openDb(filename);assert.ok(reopened.prepare('SELECT COUNT(*) n FROM orders').get().n>0);assert.equal(reopened.prepare("SELECT COUNT(*) n FROM tickets WHERE status='used'").get().n,1);reopened.close();});
+});
+
+test('refund confirmation is queued atomically, skips demo orders and retries without sending twice',async()=>{
+ const {domain}=require('../server/domain.cjs');
+ const {refundEmails}=require('../server/refund-emails.cjs');
+ const db=openDb(':memory:');seed(db);
+ try{
+  let clock=Date.now();
+  const from='Alove <qa@example.test>',user={id:'email-qa',role:'customer'},actor={id:'email-admin',role:'admin'};
+  const d=domain(db,{now:()=>clock,refundEmailFrom:from});
+  for(const u of [user,actor])d.run('INSERT INTO users(id,email,name,password_hash,created_at,role) VALUES(?,?,?,?,?,?)',u.id,u.id+'@example.test','Fixture','Fixture only',clock,u.role);
+  function complete(seat){
+   const o=d.createOrder(user,{showId:'sample-movie',seats:[seat]},randomUUID());
+   d.reviewPayment(actor,o.id,{decision:'approve',receivedAmount:o.total,bankReference:randomUUID(),note:'Test payment only'});
+   d.requestRefund(user,o.id,{reason:'Test refund only',payoutDetails:'Test details only'});
+   return d.resolveRefund(actor,o.id,{decision:'approve',amount:o.total,reference:randomUUID(),note:'Test refund completed'});
+  }
+  assert.equal(complete('sample-cinema-A1').refund.confirmation_email,null);
+  d.run("UPDATE shows SET is_sample=0 WHERE id='sample-movie'");
+  const order=complete('sample-cinema-A1');
+  assert.equal(order.refund.confirmation_email,'queued');
+  d.resolveRefund(actor,order.id,{decision:'approve'});
+  const requests=[];
+  const mail=refundEmails(d,{apiKey:'fixture-only',from},'https://alove.example.test',async(url,options)=>{
+   requests.push({url,key:options.headers['Idempotency-Key'],payload:JSON.parse(options.body)});
+   return new Response(null,{status:requests.length===1?503:200});
+  });
+  await mail.poll();
+  assert.equal(d.order(order.id,user).refund.confirmation_email,'queued');
+  clock+=31000;
+  await Promise.all([mail.poll(),mail.poll()]);
+  assert.equal(d.order(order.id,user).refund.confirmation_email,'sent');
+  await mail.poll();
+  assert.equal(requests.length,2);
+  assert.deepEqual(requests[0],requests[1]);
+  assert.deepEqual(requests[1].payload.to,[user.id+'@example.test']);
+  assert.match(requests[1].payload.text,/Vé của tôi/);
+ }finally{db.close();}
 });
