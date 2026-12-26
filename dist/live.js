@@ -19,7 +19,7 @@ function requireAuth(fn){if(user)return act(fn)();showAuth('login',fn);}
 function showAuth(mode='login',next){openModal('Tài khoản Alove',`<div class="auth-tabs"><button data-auth="login">Đăng nhập</button><button data-auth="register">Đăng ký</button></div><form id="auth-form" class="fields">${mode==='register'?'<label class="field">Họ tên<input name="name" maxlength="60" required autocomplete="name"></label>':''}<label class="field">Email<input type="email" name="email" required maxlength="120" autocomplete="email"></label><label class="field">Mật khẩu<input type="password" name="password" required minlength="10" maxlength="128" autocomplete="${mode==='register'?'new-password':'current-password'}"></label><p class="notice">Tài khoản được lưu trên máy chủ Alove. Khôi phục mật khẩu hiện được hỗ trợ qua quản trị; chưa bật email tự động.</p><p id="auth-error" class="form-error" role="alert"></p><button class="btn primary">${mode==='register'?'Tạo tài khoản':'Đăng nhập'}</button>${mode==='login'?'<button type="button" class="auth-forgot" id="forgot-password">Quên mật khẩu?</button>':''}</form>`);
  if($('#forgot-password'))$('#forgot-password').onclick=()=>showPasswordRecovery($('#auth-form [name=email]').value.trim());
  document.querySelectorAll('[data-auth]').forEach(b=>b.onclick=()=>showAuth(b.dataset.auth,next));
- $('#auth-form').onsubmit=async ev=>{ev.preventDefault();const btn=ev.currentTarget.querySelector('button');btn.disabled=true;try{const result=await api('/'+(mode==='register'?'register':'login'),{method:'POST',body:Object.fromEntries(new FormData(ev.currentTarget))});user=result.user;csrf=result.csrf;modal.close();updateAccountUI();notify('Đăng nhập thành công.');if(user.role==='admin'){adminSection='orders';await showView('admin');}else if(next)await next();}catch(e){$('#auth-error').textContent=e.message;}finally{btn.disabled=false;}};
+ $('#auth-form').onsubmit=async ev=>{ev.preventDefault();const btn=ev.currentTarget.querySelector('button');btn.disabled=true;try{const result=await api('/'+(mode==='register'?'register':'login'),{method:'POST',body:Object.fromEntries(new FormData(ev.currentTarget))});user=result.user;csrf=result.csrf;modal.close();updateAccountUI();notify('Đăng nhập thành công.');if(next)await next();else if(user.role==='admin'){adminSection='orders';await showView('admin');}}catch(e){$('#auth-error').textContent=e.message;}finally{btn.disabled=false;}};
 }
 function updateAccountUI(){updateNotificationButton();$('#account-button').textContent=user?user.name:'Đăng nhập';$('#register-button').hidden=!!user;$('#admin-nav').hidden=user?.role!=='admin';$('#staff-nav').hidden=!['admin','staff'].includes(user?.role);}
 async function showView(view){document.body.classList.toggle('admin-workspace',view==='admin'&&user?.role==='admin');activeView=view;booking=null;currentOrder=null;stopCamera();const home=['discover','movies','concerts'].includes(view);$('#discovery').classList.toggle('hidden',!home);for(const id of ['tickets','account','pricing','offers','admin','staff'])$('#'+id+'-view').classList.toggle('hidden',id!==view);history.replaceState(null,'','#'+view);document.querySelectorAll('.cinema-nav [data-page]').forEach(a=>a.classList.toggle('active',a.dataset.page===view));if(home){if(view==='concerts'){catalogTab='concert';type='concert';}else{catalogTab='now';type='movie';}renderCatalog();}else if(view==='tickets')await renderTickets();else if(view==='account')renderAccount();else if(view==='pricing')renderPricing();else if(view==='offers')await renderOffers();else if(view==='admin')await renderAdmin();else if(view==='staff')await renderStaff();window.scrollTo({top:0});}
@@ -132,4 +132,41 @@ $('#account-button').onclick=()=>requireAuth(()=>showView(user?.role==='admin'?'
 setInterval(updateCountdown,1000);
 setInterval(()=>void refreshBooking(booking),4000);
 window.addEventListener('pageshow',ev=>{if(ev.persisted)void refreshBooking(booking);});
-async function boot(){const resetToken=recoveryTokenFromLocation(),draft=history.state?.booking;try{const [session,catalog,settings]=await Promise.all([api('/session'),api('/events'),api('/config')]);user=session.user;csrf=session.csrf;config=settings;catalogClockOffset=(catalog.serverTime||Date.now())-Date.now();EVENTS.splice(0,EVENTS.length,...catalog.events);updateAccountUI();renderCatalog();await showView(user?.role==='admin'&&!resetToken?'admin':['tickets','account','pricing','offers','admin','staff','concerts'].includes(location.hash.slice(1))?location.hash.slice(1):'discover');if(resetToken)await showResetPassword(resetToken);else if(user&&['discover','concerts'].includes(activeView)&&draft?.userId===user.id)await act(()=>startBooking(draft.showId,draft))();}catch(e){$('#results-count').textContent='Không tải được dữ liệu từ máy chủ: '+e.message;notify(e.message);}}
+function concertBookingEventId(route){
+ return /^concerts\/book\/([a-z0-9-]+)$/.exec(route)?.[1];
+}
+window.addEventListener('hashchange',act(async()=>{
+ const eventId=concertBookingEventId(location.hash.slice(1));
+ if(!eventId)return;
+ const draft=history.state?.booking;
+ await showView('concerts');
+ await openConcertBooking(eventId,draft);
+}));
+async function openConcertBooking(eventId,draft){
+ const event=findEvent(eventId);
+ if(event?.kind!=='concert')throw Error('Không tìm thấy concert.');
+ const {shows}=await api('/events/'+encodeURIComponent(eventId)+'/shows');
+ const resumed=shows.find(show=>show.id===draft?.showId&&draft.userId===user?.id);
+ const nextShow=resumed||shows[0];
+ if(nextShow)await startBooking(nextShow.id,resumed?draft:undefined);
+ else await showDetail(eventId);
+}
+async function boot(){
+ const resetToken=recoveryTokenFromLocation(),draft=history.state?.booking,route=location.hash.slice(1);
+ const concertBooking=concertBookingEventId(route);
+ try{
+  const [session,catalog,settings]=await Promise.all([api('/session'),api('/events'),api('/config')]);
+  user=session.user;
+  csrf=session.csrf;
+  config=settings;
+  catalogClockOffset=(catalog.serverTime||Date.now())-Date.now();
+  EVENTS.splice(0,EVENTS.length,...catalog.events);
+  updateAccountUI();
+  renderCatalog();
+  const page=concertBooking&&!resetToken?'concerts':user?.role==='admin'&&!resetToken?'admin':['tickets','account','pricing','offers','admin','staff','concerts'].includes(route)?route:'discover';
+  await showView(page);
+  if(resetToken)await showResetPassword(resetToken);
+  else if(concertBooking)await act(()=>openConcertBooking(concertBooking,draft))();
+  else if(user&&['discover','concerts'].includes(activeView)&&draft?.userId===user.id)await act(()=>startBooking(draft.showId,draft))();
+ }catch(e){$('#results-count').textContent='Không tải được dữ liệu từ máy chủ: '+e.message;notify(e.message);}
+}
