@@ -5,8 +5,13 @@
     "status": "Đang chiếu thử nghiệm",
     "id": "project-coi-xay-gio-anh-sang",
     "title": "Cối Xay Gió Ánh Sáng",
-    "genre": "Hoạt hình",
-    "image": "/assets/project-films/coi-xay-gio-anh-sang.png"
+    "genre": "Hoạt hình, Phiêu lưu, Gia đình",
+    "image": "/assets/project-films/coi-xay-gio-anh-sang.png",
+    "duration": 12,
+    "description": "Khi cối xay gió ngừng quay, ngôi làng nhỏ cũng chìm vào bóng tối. Một chú cáo thợ máy và người bạn heo lần theo những mảnh bản vẽ bay trong gió để thắp sáng lại ngọn đồi trước bình minh.",
+    "formats": "2D",
+    "age": "Mọi lứa tuổi",
+    "metadataDraft": true
   },
   {
     "kind": "movie",
@@ -14,7 +19,12 @@
     "status": "Đang chiếu thử nghiệm",
     "id": "project-a-dream-of-nora",
     "title": "A Dream of Nora",
-    "genre": "Hoạt hình, Phim ngắn",
-    "image": "/assets/project-films/a-dream-of-nora.png"
+    "genre": "Hoạt hình, Cổ tích, Tình cảm",
+    "image": "/assets/project-films/a-dream-of-nora.png",
+    "duration": 8,
+    "description": "Từ bên cửa sổ, Nora mơ được bước vào vũ hội trong lâu đài. Khi giấc mơ thành hiện thực, một điệu nhảy giúp cô nhận ra điều mình mong muốn nhất là đủ can đảm để tự chọn tương lai.",
+    "formats": "2D",
+    "age": "Mọi lứa tuổi",
+    "metadataDraft": true
   }
 ]

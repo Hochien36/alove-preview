@@ -37,6 +37,8 @@ test('preview adds sourced upcoming films and opens sample schedules on the loca
    assert.equal(event.catalogState,'showing');
    assert.equal(event.image,project.image);
    assert.equal(event.trailer,null);
+   assert.equal(event.metadataDraft,true);
+   assert.ok(event.duration>0&&event.description&&event.age&&event.genre);
    const shows=d.listShows(project.id);
    assert.ok(shows.length>1&&shows.every(show=>show.is_sample===1));
    assert.deepEqual(new Set(shows.map(show=>show.city)),new Set(['Hà Nội','Ninh Bình','TP. Hồ Chí Minh']));

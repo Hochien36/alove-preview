@@ -64,7 +64,7 @@
 #modal.wide-modal:has(.movie-detail){width:min(1020px,calc(100vw - 48px))}
 #modal:has(.movie-detail) .modal-head{padding:14px 28px}
 .movie-detail{display:grid;gap:20px}
-.movie-detail-intro{display:grid;grid-template-columns:40% minmax(0,1fr);gap:20px;align-items:center}
+.movie-detail-intro{display:grid;grid-template-columns:40% minmax(0,1fr);gap:20px;align-items:start}
 .movie-detail-visual{display:grid;align-items:stretch}
 .movie-detail-visual img,.movie-detail-art{width:100%;aspect-ratio:4/3;border-radius:12px}
 .movie-detail-visual img{display:block;object-fit:contain;background:#26333a}
@@ -100,7 +100,7 @@
  #modal.wide-modal:has(.movie-detail){width:calc(100vw - 16px)}
  #modal:has(.movie-detail) .modal-head{padding:12px 16px}
  .movie-detail{gap:14px}
- .movie-detail-intro{gap:10px;align-items:start}
+ .movie-detail-intro{gap:10px}
  .movie-detail-synopsis{font-size:.85rem}
  .movie-schedules{padding:10px}
  .movie-schedules .week-days{gap:3px}

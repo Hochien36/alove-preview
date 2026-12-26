@@ -50,7 +50,7 @@ async function showDetail(id){
 function renderMovieDetail(event,shows,sourceLink){
  const upcoming=event.catalogState==='upcoming';
  const release=event.releaseDate?`${upcoming?'Dự kiến khởi chiếu':'Khởi chiếu'} ${dateLabel(event.releaseDate)}`:event.dateText;
- const facts=[event.genre,event.duration?`${event.duration} phút`:null,event.age,release].filter(Boolean);
+ const facts=[event.genre,event.duration?`${event.duration} phút`:null,event.formats,event.metadataDraft&&event.age?event.age+' (gợi ý)':event.age,release].filter(Boolean);
  const artwork=event.image?poster(event):`<div class="movie-detail-art" aria-hidden="true"><span>ALOVE CINEMA</span><strong>${esc(event.title)}</strong></div>`;
  openModal(event.title,`<div class="movie-detail">
   <div class="movie-detail-intro">
@@ -59,6 +59,7 @@ function renderMovieDetail(event,shows,sourceLink){
     ${facts.length?`<ul class="movie-detail-facts" aria-label="Thông tin phim">${facts.map(fact=>`<li>${esc(fact)}</li>`).join('')}</ul>`:''}
     ${event.description?`<p class="movie-detail-synopsis">${esc(event.description)}</p>`:''}
     ${event.director||event.cast?`<p class="movie-detail-credits">${[event.director?'Đạo diễn: '+event.director:null,event.cast?'Diễn viên: '+event.cast:null].filter(Boolean).map(esc).join(' · ')}</p>`:''}
+    ${event.metadataDraft?'<p class="movie-detail-credits movie-metadata-note">Thông tin giới thiệu minh họa cho bản Preview.</p>':''}
     ${sourceLink}
    </div>
   </div>
