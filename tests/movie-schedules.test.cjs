@@ -25,12 +25,22 @@ test('released films can book while upcoming films remain closed, preserving his
 test('preview adds sourced upcoming films and opens sample schedules on the local release date',()=>{
  const {seedPreviewSchedules}=require('../server/preview-schedules.cjs');
  const movies=require('../server/upcoming-movies.json');
+ const projects=require('../server/project-films.json');
  const db=openDb(':memory:');
  let now=Date.parse('2026-12-30T23:59:59+07:00');
  try{
-  assert.equal(seedPreviewSchedules(db,now).events,movies.length+2);
+  assert.equal(seedPreviewSchedules(db,now).events,movies.length+projects.length+2);
   assert.equal(seedPreviewSchedules(db,now).events,0);
   const d=domain(db,{now:()=>now});
+  for(const project of projects){
+   const event=d.catalog().find(event=>event.id===project.id);
+   assert.equal(event.catalogState,'showing');
+   assert.equal(event.image,project.image);
+   assert.equal(event.trailer,null);
+   const shows=d.listShows(project.id);
+   assert.ok(shows.length>1&&shows.every(show=>show.is_sample===1));
+   assert.deepEqual(new Set(shows.map(show=>show.city)),new Set(['Hà Nội','Ninh Bình','TP. Hồ Chí Minh']));
+  }
   for(const movie of movies){
    const event=d.catalog().find(event=>event.id===movie.id);
    assert.equal(event.catalogState,'upcoming');

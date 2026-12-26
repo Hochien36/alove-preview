@@ -7,6 +7,7 @@ const {paymentInstructions}=require('./bank-qr.cjs');
 const {concessions}=require('./concessions.cjs');
 const {u22}=require('./u22.cjs');
 const {concertLayout}=require('./concert-layout.cjs');
+const projectFilmPosters=new Map(require('./project-films.json').map(film=>[film.id,film.image]));
 function domain(db,options={}){
  const now=options.now||Date.now;const holdSeconds=Number(options.holdSeconds||process.env.HOLD_SECONDS||300);
  ensure(Number.isInteger(holdSeconds)&&holdSeconds>=1&&holdSeconds<=3600,500,'HOLD_SECONDS không hợp lệ.');
@@ -28,7 +29,7 @@ function domain(db,options={}){
  function show(id){return one('SELECT s.*,e.title,e.kind,e.data,v.name venue,v.id venue_id,v.city,v.address,r.name room FROM shows s JOIN events e ON e.id=s.event_id JOIN rooms r ON r.id=s.room_id JOIN venues v ON v.id=r.venue_id WHERE s.id=?',id);}
  function catalog(){return all('SELECT * FROM events WHERE active=1').map(e=>{
   const {image,trailer,posterSource,posterSourceUrl,posterCaption,...data}=JSON.parse(e.data),shows=listShows(e.id),standardPrices=shows.flatMap(s=>e.kind==='concert'?Object.entries(s.prices).filter(([tier])=>tier!=='u22').map(([,price])=>price):[s.prices.standard]).filter(Number.isSafeInteger);
-  return {...data,image:image==='/assets/demo-film.svg'?image:null,trailer:null,id:e.id,title:e.title,kind:e.kind,genre:typeof data.genre==='string'?data.genre:'Chưa phân loại',status:typeof data.status==='string'?data.status:'Chưa mở lịch',bookable:shows.length>0,catalogState:catalogState(e,now(),shows.length>0),catalogStatus:data.kind==='movie'&&catalogState(e,now(),shows.length>0)==='unverified'?'Chưa có lịch cập nhật':catalogState(e,now(),shows.length>0)==='ended'?'Đã kết thúc':catalogState(e,now(),shows.length>0)==='sold_out'?'Hết vé':shows.length?'Đang mở lịch trên Alove':'Chưa mở lịch',
+  return {...data,image:image&&(image==='/assets/demo-film.svg'||image===projectFilmPosters.get(e.id))?image:null,trailer:null,id:e.id,title:e.title,kind:e.kind,genre:typeof data.genre==='string'?data.genre:'Chưa phân loại',status:typeof data.status==='string'?data.status:'Chưa mở lịch',bookable:shows.length>0,catalogState:catalogState(e,now(),shows.length>0),catalogStatus:data.kind==='movie'&&catalogState(e,now(),shows.length>0)==='unverified'?'Chưa có lịch cập nhật':catalogState(e,now(),shows.length>0)==='ended'?'Đã kết thúc':catalogState(e,now(),shows.length>0)==='sold_out'?'Hết vé':shows.length?'Đang mở lịch trên Alove':'Chưa mở lịch',
    scheduleSummary:shows.map(s=>({startsAt:s.starts_at,city:s.city})),
    city:shows.length?[...new Set(shows.map(s=>s.city))].join(' & '):data.city,venue:shows.length?[...new Set(shows.map(s=>s.venue))].join(' · '):data.venue,
    date:shows.length?new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format(shows[0].starts_at):data.date,

@@ -13,10 +13,68 @@ function catalogMatches(e,{query='',city='all',genre='all',period='all',now=Date
  const stamp=dayStamp(e.date||e.releaseDate||'');return Number.isFinite(stamp)&&stamp>=from&&stamp<until;
 }
 function firstDayWithShows(shows,start){const until=vnDay(dayStamp(start)+7*86400000);return shows.map(s=>vnDay(s.starts_at)).find(day=>day>=start&&day<until)||start;}
-function calendarMarkup(){const c=detailCalendar,first=dayStamp(c.week),days=Array.from({length:7},(_,i)=>vnDay(first+i*86400000));const daily=c.shows.filter(s=>vnDay(s.starts_at)===c.day);return `<div class="week-navigation"><button class="btn secondary" data-week="-1" aria-label="Tuần trước">←</button><strong>${dateLabel(days[0])} – ${dateLabel(days[6])}</strong><button class="btn secondary" data-week="1" aria-label="Tuần sau">→</button></div><div class="week-days" aria-label="Chọn ngày chiếu">${days.map(day=>{const count=c.shows.filter(s=>vnDay(s.starts_at)===day).length;return `<button data-date="${day}" ${day<c.today?'disabled':''} aria-pressed="${day===c.day}" class="${day===c.day?'selected':''}"><strong>${new Date(dayStamp(day)).toLocaleDateString('vi-VN',{timeZone:'Asia/Bangkok',weekday:'short'})}</strong><span>${day.slice(8)}/${day.slice(5,7)}</span><small>${day<c.today?'Đã qua':count?count+' suất':'Không có suất'}</small></button>`;}).join('')}</div><h4>Suất ngày ${dateLabel(c.day)}</h4>${daily.length?`<div class="show-grid">${daily.map(s=>`<button class="schedule-button" data-show="${esc(s.id)}"><strong>${timeLabel(s.starts_at)}</strong><span>${esc(s.venue)} · ${esc(s.room)}</span>${s.is_sample?'<small>Lịch thử nghiệm</small>':''}</button>`).join('')}</div>`:'<p class="notice empty-day" role="status">Ngày này không có suất chiếu đang mở bán. Chọn ngày khác hoặc chuyển tuần.</p>'}`;}
-function bindCalendar(){document.querySelectorAll('[data-date]').forEach(b=>b.onclick=()=>{detailCalendar.day=b.dataset.date;refreshCalendar();});document.querySelectorAll('[data-week]').forEach(b=>b.onclick=()=>{detailCalendar.week=vnDay(dayStamp(detailCalendar.week)+Number(b.dataset.week)*7*86400000);detailCalendar.day=firstDayWithShows(detailCalendar.shows,detailCalendar.week);refreshCalendar();});document.querySelectorAll('[data-show]').forEach(b=>b.onclick=()=>requireAuth(()=>startBooking(b.dataset.show)));}
-function refreshCalendar(){$('#schedule-calendar').innerHTML=calendarMarkup();bindCalendar();}
-function initialCalendar(shows){const today=vnDay(Date.now()+catalogClockOffset),city=$('#city').value,candidates=shows.filter(s=>city==='all'||normalized(s.city).includes(normalized(city)));const day=candidates.length?vnDay(candidates[0].starts_at):today;detailCalendar={shows:candidates,day,week:day,today};return `<div id="schedule-calendar">${calendarMarkup()}</div>`;}
+const showClock=new Intl.DateTimeFormat('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+const shortWeekday=new Intl.DateTimeFormat('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',weekday:'short'});
+
+function movieShowtimesMarkup(shows){
+ const groups=new Map();
+ for(const show of shows){
+  const key=JSON.stringify([show.venue,show.room,show.city,Boolean(show.is_sample)]);
+  if(!groups.has(key))groups.set(key,[]);
+  groups.get(key).push(show);
+ }
+ return `<div class="movie-show-groups">${[...groups.values()].map(group=>{
+  const {venue,room,city,is_sample}=group[0];
+  const location=[room,city].filter(Boolean).join(' · ');
+  return `<section class="movie-show-group">
+   <div class="movie-show-venue"><h5>${esc(venue)}</h5>${location?`<p>${esc(location)}</p>`:''}${is_sample?'<small>Suất thử nghiệm</small>':''}</div>
+   <div class="show-grid movie-show-times">${group.map(show=>{
+    const time=showClock.format(show.starts_at);
+    const label=[time,dateLabel(vnDay(show.starts_at)),venue,location,is_sample?'Suất thử nghiệm':''].filter(Boolean).join(' · ');
+    return `<button type="button" class="schedule-button" data-show="${esc(show.id)}" aria-label="${esc(label)}"><strong>${time}</strong></button>`;
+   }).join('')}</div>
+  </section>`;
+ }).join('')}</div>`;
+}
+function calendarMarkup(){
+ const calendar=detailCalendar,first=dayStamp(calendar.week);
+ const days=Array.from({length:7},(_,index)=>vnDay(first+index*86400000));
+ const daily=calendar.shows.filter(show=>vnDay(show.starts_at)===calendar.day);
+ const slots=daily.length
+  ?calendar.movie?movieShowtimesMarkup(daily):`<div class="show-grid">${daily.map(show=>`<button class="schedule-button" data-show="${esc(show.id)}"><strong>${timeLabel(show.starts_at)}</strong><span>${esc(show.venue)} · ${esc(show.room)}</span>${show.is_sample?'<small>Lịch thử nghiệm</small>':''}</button>`).join('')}</div>`
+  :'<p class="notice empty-day" role="status">Ngày này chưa có suất mở bán. Chọn ngày khác hoặc chuyển tuần.</p>';
+ return `<div class="week-navigation"><button class="btn secondary" data-week="-1" aria-label="Tuần trước">←</button><strong>${dateLabel(days[0])} – ${dateLabel(days[6])}</strong><button class="btn secondary" data-week="1" aria-label="Tuần sau">→</button></div>
+  <div class="week-days" role="group" aria-label="Chọn ngày chiếu">${days.map(day=>{
+   const count=calendar.shows.filter(show=>vnDay(show.starts_at)===day).length;
+   const state=day<calendar.today?'Đã qua':count?count+' suất':calendar.movie?'0 suất':'Không có suất';
+   return `<button type="button" data-date="${day}" ${day<calendar.today?'disabled':''} aria-pressed="${day===calendar.day}" aria-label="${dateLabel(day)} · ${state}" class="${day===calendar.day?'selected':''}"><strong>${shortWeekday.format(dayStamp(day))}</strong><span>${day.slice(8)}/${day.slice(5,7)}</span><small>${state}</small></button>`;
+  }).join('')}</div>
+  <h4 class="show-day-heading">Suất ngày ${dateLabel(calendar.day)}</h4>${slots}`;
+}
+function bindCalendar(){
+ document.querySelectorAll('[data-date]').forEach(button=>button.onclick=()=>{
+  detailCalendar.day=button.dataset.date;
+  refreshCalendar(`[data-date="${button.dataset.date}"]`);
+ });
+ document.querySelectorAll('[data-week]').forEach(button=>button.onclick=()=>{
+  detailCalendar.week=vnDay(dayStamp(detailCalendar.week)+Number(button.dataset.week)*7*86400000);
+  detailCalendar.day=firstDayWithShows(detailCalendar.shows,detailCalendar.week);
+  refreshCalendar(`[data-week="${button.dataset.week}"]`);
+ });
+ document.querySelectorAll('[data-show]').forEach(button=>button.onclick=()=>requireAuth(()=>startBooking(button.dataset.show)));
+}
+function refreshCalendar(focus){
+ $('#schedule-calendar').innerHTML=calendarMarkup();
+ bindCalendar();
+ $(focus)?.focus({preventScroll:true});
+}
+function initialCalendar(shows,{movie=false}={}){
+ const today=vnDay(Date.now()+catalogClockOffset),city=$('#city').value;
+ const candidates=shows.filter(show=>city==='all'||normalized(show.city).includes(normalized(city)));
+ const day=candidates.length?vnDay(candidates[0].starts_at):today;
+ detailCalendar={shows:candidates,day,week:day,today,movie};
+ return `<div id="schedule-calendar">${calendarMarkup()}</div>`;
+}
 function concertSeatsMarkup(){
  const {concertLayout:layout}=booking.data;
  if(!layout)return '';

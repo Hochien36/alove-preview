@@ -24,7 +24,52 @@ function showAuth(mode='login',next){openModal('Tài khoản Alove',`<div class=
 function updateAccountUI(){updateNotificationButton();$('#account-button').textContent=user?user.name:'Đăng nhập';$('#register-button').hidden=!!user;$('#admin-nav').hidden=user?.role!=='admin';$('#staff-nav').hidden=!['admin','staff'].includes(user?.role);}
 async function showView(view){document.body.classList.toggle('admin-workspace',view==='admin'&&user?.role==='admin');activeView=view;booking=null;currentOrder=null;stopCamera();const home=['discover','movies','upcoming','concerts'].includes(view);$('#discovery').classList.toggle('hidden',!home);for(const id of ['tickets','account','pricing','offers','admin','staff'])$('#'+id+'-view').classList.toggle('hidden',id!==view);history.replaceState(null,'','#'+view);document.querySelectorAll('.cinema-nav [data-page]').forEach(a=>a.classList.toggle('active',a.dataset.page===view));if(home){catalogTab=view==='concerts'?'concert':view==='upcoming'?'upcoming':'now';type=catalogTab==='concert'?'concert':'movie';renderCatalog();}else if(view==='tickets')await renderTickets();else if(view==='account')renderAccount();else if(view==='pricing')renderPricing();else if(view==='offers')await renderOffers();else if(view==='admin')await renderAdmin();else if(view==='staff')await renderStaff();window.scrollTo({top:0});}
 function findEvent(id){return EVENTS.find(e=>e.id===id);}
-async function showDetail(id){const e=findEvent(id);if(!e)return;const upcoming=e.kind==='movie'&&e.catalogState==='upcoming';const {shows}=await api('/events/'+encodeURIComponent(id)+'/shows');openModal('Chi tiết sự kiện',`<div class="event-detail-layout"><section class="event-overview"><div class="detail-layout"><div>${poster(e)}</div><div><span class="badge lime">${e.kind==='movie'?'PHIM':'CONCERT'}</span><h2>${esc(e.title)}</h2><p>${esc(e.description||'')}</p><p>${esc(e.genre||'')}${e.cast?' · '+esc(e.cast):''}</p>${e.duration?`<p>Thời lượng: ${esc(e.duration)} phút${e.age?' · '+esc(e.age):''}</p>`:''}<p>${e.kind==='concert'?'Thời gian theo nguồn':e.sourceUrl?'Ngày phát hành theo nguồn':'Lịch theo tài liệu'}: ${esc(e.dateText||(e.releaseDate?dateLabel(e.releaseDate):'Chưa cung cấp'))}</p>${e.director?`<p>Đạo diễn: ${esc(e.director)}</p>`:''}${e.sourceUrl&&/^https:\/\//.test(e.sourceUrl)?`<a class="btn secondary" href="${esc(e.sourceUrl)}" target="_blank" rel="noopener noreferrer">${e.kind==='movie'?'Thông tin phim':'Thông tin sự kiện'} · ${esc(e.sourceName||'Nguồn chính thức')}</a>`:''}${e.posterCaption?`<p class="notice">${esc(e.posterCaption)}</p>`:''}${e.venueMap?'<button class="btn primary" id="venue-map-open">Xem sơ đồ & vị trí vé</button>':''}</div></div></section><section class="event-schedules"><h3>${upcoming?'Phim sắp chiếu':e.bookingMode==='reference'?'Thông tin lịch công bố':'Chọn suất trên Alove'}</h3>${upcoming?'<p class="notice upcoming-notice">Phim sắp chiếu — chưa mở đặt vé.</p>':e.bookingMode==='reference'?'<p class="notice">Sự kiện tham khảo. Xem lịch tại nguồn công bố trên trang chi tiết.</p>':initialCalendar(shows)}${shows.length?'<p class="notice">Lịch thử nghiệm dùng để kiểm tra hệ thống, không phải vé sự kiện thực tế. Không chuyển tiền thật cho lịch thử nghiệm.</p>':''}</section></div>`,{wide:true});bindCalendar();if($('#venue-map-open'))$('#venue-map-open').onclick=()=>openVenueMap(id);}
+async function showDetail(id){
+ const event=findEvent(id);
+ if(!event)return;
+ const {shows}=await api('/events/'+encodeURIComponent(id)+'/shows');
+ const sourceLink=event.sourceUrl&&/^https:\/\//.test(event.sourceUrl)
+  ?`<a class="btn secondary" href="${esc(event.sourceUrl)}" target="_blank" rel="noopener noreferrer">${event.kind==='movie'?'Thông tin phim':'Thông tin sự kiện'} · ${esc(event.sourceName||'Nguồn chính thức')}</a>`:'';
+ if(event.kind==='movie'){
+  renderMovieDetail(event,shows,sourceLink);
+  return;
+ }
+ openModal('Chi tiết sự kiện',`<div class="event-detail-layout"><section class="event-overview"><div class="detail-layout"><div>${poster(event)}</div><div>
+  <span class="badge lime">CONCERT</span><h2>${esc(event.title)}</h2><p>${esc(event.description||'')}</p><p>${esc(event.genre||'')}${event.cast?' · '+esc(event.cast):''}</p>
+  <p>Thời gian theo nguồn: ${esc(event.dateText||'Chưa cung cấp')}</p>
+  ${sourceLink}${event.posterCaption?`<p class="notice">${esc(event.posterCaption)}</p>`:''}
+  ${event.venueMap?'<button class="btn primary" id="venue-map-open">Xem sơ đồ & vị trí vé</button>':''}
+ </div></div></section><section class="event-schedules"><h3>${event.bookingMode==='reference'?'Thông tin lịch công bố':'Chọn suất trên Alove'}</h3>
+  ${event.bookingMode==='reference'?'<p class="notice">Sự kiện tham khảo. Xem lịch tại nguồn công bố trên trang chi tiết.</p>':initialCalendar(shows)}
+  ${shows.length?'<p class="notice">Lịch thử nghiệm dùng để kiểm tra hệ thống, không phải vé sự kiện thực tế. Không chuyển tiền thật cho lịch thử nghiệm.</p>':''}
+ </section></div>`,{wide:true});
+ bindCalendar();
+ if($('#venue-map-open'))$('#venue-map-open').onclick=()=>openVenueMap(id);
+}
+
+function renderMovieDetail(event,shows,sourceLink){
+ const upcoming=event.catalogState==='upcoming';
+ const release=event.releaseDate?`${upcoming?'Dự kiến khởi chiếu':'Khởi chiếu'} ${dateLabel(event.releaseDate)}`:event.dateText;
+ const facts=[event.genre,event.duration?`${event.duration} phút`:null,event.age,release].filter(Boolean);
+ const artwork=event.image?poster(event):`<div class="movie-detail-art" aria-hidden="true"><span>ALOVE CINEMA</span><strong>${esc(event.title)}</strong></div>`;
+ openModal(event.title,`<div class="movie-detail">
+  <div class="movie-detail-intro">
+   <div class="movie-detail-visual">${artwork}</div>
+   <div class="movie-detail-copy">
+    ${facts.length?`<ul class="movie-detail-facts" aria-label="Thông tin phim">${facts.map(fact=>`<li>${esc(fact)}</li>`).join('')}</ul>`:''}
+    ${event.description?`<p class="movie-detail-synopsis">${esc(event.description)}</p>`:''}
+    ${event.director||event.cast?`<p class="movie-detail-credits">${[event.director?'Đạo diễn: '+event.director:null,event.cast?'Diễn viên: '+event.cast:null].filter(Boolean).map(esc).join(' · ')}</p>`:''}
+    ${sourceLink}
+   </div>
+  </div>
+  <section class="event-schedules movie-schedules" aria-labelledby="movie-schedule-title">
+   <h3 id="movie-schedule-title">${upcoming?'Phim sắp chiếu':event.bookingMode==='reference'?'Lịch công bố':'Chọn suất chiếu'}</h3>
+   ${upcoming?'<p class="notice upcoming-notice">Phim sắp chiếu · Chưa mở đặt vé.</p>':event.bookingMode==='reference'?'<p class="notice">Xem lịch chiếu tại nguồn công bố.</p>':initialCalendar(shows,{movie:true})}
+   ${shows.some(show=>show.is_sample)?'<p class="notice movie-sample-notice">Suất thử nghiệm của Alove · Không chuyển tiền thật hoặc dùng vé để vào rạp.</p>':''}
+  </section>
+ </div>`,{wide:true});
+ bindCalendar();
+}
 function clearBookingDraft(){if(history.state?.booking)history.replaceState(null,'');}
 function saveBookingDraft(){const {showId,seats,promo,ticketClass,concessions,submission}=booking;history.replaceState({booking:{userId:user.id,showId,seats,promo,ticketClass,concessions,submission}},'');}
 function reconcileBooking(current,data){

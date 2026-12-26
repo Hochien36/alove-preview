@@ -60,3 +60,51 @@
  .concert-checkout .concert-seat-grid{grid-template-columns:repeat(min(var(--seat-columns),6),minmax(0,1fr));max-width:252px}
  .concert-checkout .concert-seat-grid .seat{min-height:38px}
 }
+
+#modal.wide-modal:has(.movie-detail){width:min(1020px,calc(100vw - 48px))}
+#modal:has(.movie-detail) .modal-head{padding:14px 28px}
+.movie-detail{display:grid;gap:20px}
+.movie-detail-intro{display:grid;grid-template-columns:40% minmax(0,1fr);gap:20px;align-items:center}
+.movie-detail-visual{display:grid;align-items:stretch}
+.movie-detail-visual img,.movie-detail-art{width:100%;aspect-ratio:4/3;border-radius:12px}
+.movie-detail-visual img{display:block;object-fit:contain;background:#26333a}
+.movie-detail-visual .project-film-poster{aspect-ratio:auto;height:auto}
+.poster-button img.project-film-poster{object-fit:contain;background:#191827}
+.movie-detail-art{display:grid;align-content:space-between;gap:12px;padding:clamp(10px,2.4vw,28px);background:radial-gradient(ellipse at top right,#547747,transparent 65%),linear-gradient(145deg,#31492f,#18281c);border:1px solid #607851;color:#e5f4dd;box-sizing:border-box}
+.movie-detail-art span{font-weight:700;font-size:clamp(.58rem,1.2vw,.78rem);letter-spacing:.11em;color:#c5f36b}
+.movie-detail-art strong{font-size:clamp(.92rem,3.4vw,2.35rem);line-height:1.07;overflow-wrap:anywhere}
+.movie-detail-facts{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
+.movie-detail-facts li{background:#252e24;border:1px solid #41503d;border-radius:8px;padding:4px 8px;color:#e0eadb;font-size:.77rem}
+.movie-detail-synopsis{margin:9px 0 0;line-height:1.6;color:#e3e8df}
+.movie-detail-credits{margin:6px 0 0;font-size:.8rem;color:#bbc6b8;line-height:1.5}
+.movie-detail-copy .btn{margin-top:9px;padding:6px 10px;font-size:.75rem;min-height:0}
+.movie-schedules{padding:16px;border:1px solid #414e3e;border-radius:14px;background:#1f261e}
+.movie-schedules h3{margin:0 0 11px;font-size:1.03rem}
+.movie-schedules .week-navigation .btn{padding:6px 12px;min-width:38px;min-height:36px}
+.movie-schedules .week-days{margin:10px 0 15px;gap:6px}
+.movie-schedules .week-days button{gap:3px;padding:8px 2px;border-radius:8px}
+.movie-schedules .week-days small{font-size:.65rem}
+.movie-schedules .week-days button:disabled{cursor:default;opacity:.62}
+.movie-schedules .show-day-heading{margin:0 0 8px;font-size:.87rem}
+.movie-show-groups{display:grid;gap:8px}
+.movie-show-group{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);align-items:center;gap:12px;padding:10px 12px;border:1px solid #3e493c;border-radius:10px;background:#171e18}
+.movie-show-venue h5{margin:0;font-size:.85rem;overflow-wrap:anywhere}
+.movie-show-venue p{margin:2px 0 0;font-size:.74rem;color:#c5cfc1;overflow-wrap:anywhere}
+.movie-show-venue small{color:#e9c878;font-size:.68rem}
+.movie-schedules .movie-show-times{display:flex;flex-wrap:wrap;gap:6px}
+.movie-schedules .movie-show-times .schedule-button{justify-content:center;align-items:center;min-width:64px;min-height:40px;padding:5px 8px;background:#253323;border-color:#637d50}
+.movie-schedules .movie-show-times .schedule-button:hover{background:#34472c;border-color:#c5f36b}
+.movie-schedules button:focus-visible{outline:2px solid #ecffd9;outline-offset:2px}
+.movie-schedules .movie-sample-notice,.movie-schedules .empty-day,.movie-schedules .upcoming-notice{margin:10px 0 0;font-size:.76rem}
+@media(max-width:600px){
+ #modal.wide-modal:has(.movie-detail){width:calc(100vw - 16px)}
+ #modal:has(.movie-detail) .modal-head{padding:12px 16px}
+ .movie-detail{gap:14px}
+ .movie-detail-intro{gap:10px;align-items:start}
+ .movie-detail-synopsis{font-size:.85rem}
+ .movie-schedules{padding:10px}
+ .movie-schedules .week-days{gap:3px}
+ .movie-schedules .week-days button{font-size:.74rem}
+ .movie-schedules .week-days small{font-size:.59rem}
+ .movie-show-group{grid-template-columns:minmax(0,1fr);gap:7px;padding:9px}
+}

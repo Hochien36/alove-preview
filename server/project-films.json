@@ -1,0 +1,20 @@
+[
+  {
+    "kind": "movie",
+    "city": "Hà Nội & Ninh Bình & TP. Hồ Chí Minh",
+    "status": "Đang chiếu thử nghiệm",
+    "id": "project-coi-xay-gio-anh-sang",
+    "title": "Cối Xay Gió Ánh Sáng",
+    "genre": "Hoạt hình",
+    "image": "/assets/project-films/coi-xay-gio-anh-sang.png"
+  },
+  {
+    "kind": "movie",
+    "city": "Hà Nội & Ninh Bình & TP. Hồ Chí Minh",
+    "status": "Đang chiếu thử nghiệm",
+    "id": "project-a-dream-of-nora",
+    "title": "A Dream of Nora",
+    "genre": "Hoạt hình, Phim ngắn",
+    "image": "/assets/project-films/a-dream-of-nora.png"
+  }
+]

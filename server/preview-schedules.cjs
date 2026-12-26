@@ -4,6 +4,7 @@ const {transaction}=require('./db.cjs');
 const {isUpcomingMovie,bookingClosed}=require('./event-policy.cjs');
 const {digest}=require('./security.cjs');
 const upcomingMovies=require('./upcoming-movies.json');
+const projectFilms=require('./project-films.json');
 
 const dayLength=86400000;
 const vnOffset=7*3600000;
@@ -45,7 +46,7 @@ function seedPreviewSchedules(db,now=Date.now()){
   const midnight=Date.parse(localDay(now)+'T00:00:00+07:00');
   const lastDay=midnight+horizon*dayLength;
   const lastSlot=lastDay+dayLength;
-  const newEvents=insertRows(db,'events',['id','title','kind','data'],[...upcomingMovies,...demoConcerts].map(e=>[e.id,e.title,e.kind,JSON.stringify(e)]));
+  const newEvents=insertRows(db,'events',['id','title','kind','data'],[...upcomingMovies,...projectFilms,...demoConcerts].map(e=>[e.id,e.title,e.kind,JSON.stringify(e)]));
   const events=db.prepare('SELECT id,title,kind,data FROM events WHERE active=1 ORDER BY id').all();
   const occupancy=db.prepare('SELECT s.room_id,s.starts_at,s.active,e.data,e.kind,v.city,s.event_id FROM shows s JOIN events e ON e.id=s.event_id JOIN rooms r ON r.id=s.room_id JOIN venues v ON v.id=r.venue_id WHERE s.starts_at BETWEEN ? AND ?').all(midnight-dayLength,lastSlot+dayLength);
   const roomWindows=new Map(),eventTimes=new Set();
