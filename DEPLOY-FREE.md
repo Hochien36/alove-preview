@@ -70,6 +70,8 @@ Render → New → Blueprint, chọn repository/branch chứa `render.yaml`. Ho�
 
 Render tự cấp `PORT` và URL HTTPS `*.onrender.com`; app bind `0.0.0.0`. Không đặt PUBLIC_ORIGIN thành localhost. Nếu có PUBLIC_ORIGIN tùy chỉnh thì phải đúng origin HTTPS đang dùng. Không dùng Render Postgres Free cho dữ liệu lâu dài vì gói này có thời hạn riêng; ở cấu hình này database là Neon.
 
+Alove Preview tự bổ sung lịch thử nghiệm vào đầu ngày theo giờ Việt Nam, với ba khung giờ và 14 ngày đầy đủ phía trước. Lịch thử nghiệm dùng cho phim thuộc mục đang chiếu, concert còn hoạt động trong thời gian công bố và concert hư cấu do Alove tạo. Luồng chỉ thêm suất, giữ các suất đã có và lịch sự kiện đã kết thúc hoặc chỉ để tham khảo.
+
 ## 4. Xác nhận sau deploy
 
 Kiểm tra `/api/health`: database `postgres`, payment provider thủ công, autoConfirmationConfigured `false`. Kiểm tra danh mục, đăng nhập admin, số lượng đơn/vé so với snapshot nhập, tạo tài khoản fixture và luồng đặt/đối soát/nhận vé/soát vé trên dữ liệu thử nghiệm. Kiểm tra điện thoại, HTTPS/Secure cookie/Origin, restart/redeploy vẫn giữ dữ liệu. Không chuyển tiền thật cho lịch thử nghiệm, không dùng giấy tờ thật để test.
