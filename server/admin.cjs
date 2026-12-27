@@ -1,6 +1,7 @@
 'use strict';
 const {randomUUID}=require('node:crypto');const {ensure,text,integer}=require('./security.cjs');
 const {projectEventsById}=require('./project-catalog.cjs');
+const adminOrderStatus="CASE WHEN EXISTS(SELECT 1 FROM payments WHERE order_id=orders.id AND status='simulated') THEN 'simulated' ELSE orders.status END";
 const schemas={
  events:{title:'text',kind:'kind',data:'event',active:'bool'},
  venues:{name:'text',city:'text',address:'text',active:'bool'},
@@ -62,8 +63,9 @@ function adminService(d){
  function list(entity,q){ensure(lists[entity],404,'Danh mục không hợp lệ.');const table=lists[entity];const columns=d.all(`PRAGMA table_info(${table})`).map(c=>c.name).filter(c=>!['password_hash','token','payout_details','proof','proof_hash','request_hash','idempotency_key'].includes(c));
   if(q.get('overview')==='1')return require('./admin-overview.cjs').overview(d,entity,table,columns,q);
   const page=Math.max(1,Math.min(100000,Number.parseInt(q.get('page'))||1));const limit=Math.max(1,Math.min(100,Number.parseInt(q.get('limit'))||20));const search=(q.get('q')||'').slice(0,200);let where=search?` WHERE (${columns.map(c=>`CAST(${c} AS TEXT) LIKE ? ESCAPE '!'`).join(' OR ')})`:'';const escaped=search.replace(/[!%_]/g,c=>'!'+c);const params=search?columns.map(()=>'%'+escaped+'%'):[];
-  const status=q.get('status');if(status&&columns.includes('status')){where+=(where?' AND ':' WHERE ')+'status=?';params.push(status);}
-  return {items:d.all(`SELECT ${columns.join(',')} FROM ${table}${where} ORDER BY rowid DESC LIMIT ? OFFSET ?`,...params,limit,(page-1)*limit),total:d.one(`SELECT COUNT(*) n FROM ${table}${where}`,...params).n,page,limit};
+  const status=q.get('status');if(status&&columns.includes('status')){where+=(where?' AND ':' WHERE ')+(entity==='orders'?adminOrderStatus:'status')+'=?';params.push(status);}
+  const selected=entity==='orders'?[...columns,`${adminOrderStatus} AS display_status`]:columns;
+  return {items:d.all(`SELECT ${selected.join(',')} FROM ${table}${where} ORDER BY rowid DESC LIMIT ? OFFSET ?`,...params,limit,(page-1)*limit),total:d.one(`SELECT COUNT(*) n FROM ${table}${where}`,...params).n,page,limit};
  }
  function grant(actor,b,key){return d.tx(()=>{text(key,'Mã yêu cầu',120,8);const existing=d.one('SELECT * FROM box_credits WHERE idempotency_key=?',key);if(existing){ensure(existing.user_id===b.userId&&existing.quantity===b.quantity,409,'Mã yêu cầu đã dùng.');return existing;}ensure(d.one('SELECT id FROM users WHERE id=? AND active=1',b.userId),400,'Tài khoản không tồn tại.');const id=randomUUID(),quantity=integer(b.quantity,'Lượt cấp',1,1000);d.run('INSERT INTO box_credits(id,user_id,quantity,remaining,reason,granted_by,created_at,idempotency_key,is_demo) VALUES(?,?,?,?,?,?,?,?,?)',id,b.userId,quantity,quantity,text(b.reason,'Lý do cấp lượt',1000),actor.id,d.now(),key,b.isDemo===false?0:1);d.audit(actor.id,'box.grant',b.userId,{quantity,reason:b.reason});return d.one('SELECT * FROM box_credits WHERE id=?',id);});}
  function assignment(actor,b){return d.tx(()=>{const user=d.one("SELECT id FROM users WHERE id=? AND role='staff' AND active=1",b.userId);ensure(user&&d.show(b.showId),400,'Cần nhân viên và suất tồn tại.');if(b.active===false)d.run('DELETE FROM staff_shows WHERE user_id=? AND show_id=?',b.userId,b.showId);else d.run('INSERT OR IGNORE INTO staff_shows VALUES(?,?)',b.userId,b.showId);d.audit(actor.id,'staff.assign',b.userId,{showId:b.showId,active:b.active!==false});return {ok:true};});}
@@ -74,7 +76,7 @@ function adminService(d){
   if(key==='box_config'){ensure(typeof b.enabled==='boolean',400,'Trạng thái không hợp lệ.');const r={...d.loyalty.rules(),...b.rules};integer(r.base,'Lượt cơ bản',0,5);integer(r.spendStep,'Mốc chi tiêu',1,10000000);integer(r.maxPerOrder,'Lượt tối đa mỗi đơn',1,5);integer(r.firstCheckin,'Thưởng soát vé đầu tiên',0,5);ensure(r.base<=r.maxPerOrder,400,'Lượt cơ bản vượt giới hạn mỗi đơn.');value={enabled:b.enabled,label:text(b.label,'Tên chương trình',200),rules:r};}
   d.run('INSERT INTO settings VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value',key,JSON.stringify(value));d.audit(actor.id,'settings.update',key,{value});return value;
  });}
- function stats(){return {users:d.one('SELECT COUNT(*) n FROM users').n,orders:d.one('SELECT COUNT(*) n FROM orders').n,confirmedReceived:d.one('SELECT COALESCE(SUM(received_amount),0) n FROM payments').n,refunded:d.one("SELECT COALESCE(SUM(amount),0) n FROM refund_requests WHERE status='completed'").n,tickets:d.one('SELECT COUNT(*) n FROM tickets').n,usedTickets:d.one("SELECT COUNT(*) n FROM tickets WHERE status='used'").n,ordersByStatus:d.all('SELECT status,COUNT(*) count FROM orders GROUP BY status'),note:'Dữ liệu thật của database này; gồm đơn trên lịch thử nghiệm nếu có.'};}
+ function stats(){return {users:d.one('SELECT COUNT(*) n FROM users').n,orders:d.one('SELECT COUNT(*) n FROM orders').n,confirmedReceived:d.one("SELECT COALESCE(SUM(received_amount),0) n FROM payments WHERE status!='simulated'").n,refunded:d.one("SELECT COALESCE(SUM(amount),0) n FROM refund_requests WHERE status='completed'").n,tickets:d.one('SELECT COUNT(*) n FROM tickets').n,usedTickets:d.one("SELECT COUNT(*) n FROM tickets WHERE status='used'").n,ordersByStatus:d.all(`SELECT ${adminOrderStatus} AS status,COUNT(*) count FROM orders GROUP BY 1`),note:'Dữ liệu thật của database này; gồm đơn trên lịch thử nghiệm nếu có.'};}
  return {schemas,save,list,grant,assignment,updateSettings,stats};
 }
 module.exports={adminService,schemas};

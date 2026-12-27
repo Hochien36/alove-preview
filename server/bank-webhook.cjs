@@ -34,6 +34,7 @@ function bankWebhook(d,config){
     if(p){orderId=p.order_id;const bank=JSON.parse(p.snapshot).paymentBank;outcome='needs_reconciliation';
      if(!bank||bank.accountNumber!==account||normalize(bank.name||'')!==normalize(gateway)){note='Ngân hàng/tài khoản nhận không khớp thông tin chụp trong đơn.';}
      else if(p.bank_reference===reference&&p.received_amount===amount){outcome='duplicate';note='Giao dịch đã được đối soát trước đó.';}
+     else if(p.status==='simulated'){note='Đơn đã được đối soát thử; cần kiểm tra khoản chuyển đến riêng.';}
      else if(p.status==='confirmed'||p.received_amount>0||['paid','refunded','refund_requested'].includes(p.order_status)){note='Đơn đã có khoản thu hoặc đang/đã hoàn; cần kiểm tra giao dịch bổ sung.';}
      else if(d.one('SELECT id FROM payments WHERE bank_reference=? AND order_id<>?',reference,p.order_id)){note='Tham chiếu đã được gắn với đơn khác.';}
      else{const result=d.settlePayment(actor(),p.order_id,{decision:'approve',receivedAmount:amount,bankReference:reference,note:'Tự động nhận giao dịch SePay #'+eventId});outcome=result.status==='paid'?'confirmed':'needs_reconciliation';note=outcome==='confirmed'?'Đã tự động xác nhận và phát vé.':'Sai số tiền, hết hạn hoặc ghế/ưu đãi không còn hợp lệ; chưa phát vé.';}

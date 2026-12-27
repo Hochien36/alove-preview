@@ -121,6 +121,7 @@ function createApp(options={}){
   if(method==='GET'&&(m=p.match(/^\/api\/admin\/u22\/([^/]+)$/))){const request=d.one('SELECT * FROM u22_requests WHERE id=?',m[1]);ensure(request,404,'Không tìm thấy yêu cầu.');return d.u22.publicRequest(request);}
   if(method==='POST'&&(m=p.match(/^\/api\/admin\/u22\/([^/]+)\/review$/)))return d.u22.review(u,m[1],b);
   if(method==='GET'&&(m=p.match(/^\/api\/admin\/orders\/([^/]+)$/)))return d.tx(()=>{d.expire();return d.order(m[1],u);});
+  if(method==='POST'&&(m=p.match(/^\/api\/admin\/orders\/([^/]+)\/review-sample$/)))return d.reviewSamplePayment(u,m[1]);
   if(method==='POST'&&(m=p.match(/^\/api\/admin\/orders\/([^/]+)\/(review|refund)$/)))return m[2]==='review'?payments.review(u,m[1],b):d.resolveRefund(u,m[1],b);
   if(method==='POST'&&(m=p.match(/^\/api\/admin\/gifts\/([^/]+)\/deliver$/)))return d.deliver(u,m[1],b.note);
   if(method==='POST'&&p==='/api/admin/credits')return admin.grant(u,b,req.headers['idempotency-key']);

@@ -61,7 +61,9 @@ function domain(db,options={}){
  function order(id,user){
   const o=one('SELECT * FROM orders WHERE id=?',id);ensure(o,404,'Không tìm thấy đơn.');ensure(user&&(user.role==='admin'||o.user_id===user.id),403,'Không có quyền truy cập đơn này.');
   const snapshot=JSON.parse(o.snapshot),payment=one('SELECT * FROM payments WHERE order_id=?',id);
-  return {...o,snapshot,payment,concessions:snacks.details(id),paymentInstructions:{...paymentInstructions(snapshot.paymentBank||settings().bank,o.total,payment.reference),autoConfirmationConfigured:!!options.autoConfirmationConfigured},items:all('SELECT * FROM order_items WHERE order_id=?',id),tickets:all('SELECT * FROM tickets WHERE order_id=?',id),refund:one("SELECT r.*,CASE WHEN q.sent_at IS NOT NULL THEN 'sent' WHEN q.stopped_at IS NOT NULL THEN 'unavailable' WHEN q.refund_id IS NOT NULL THEN 'queued' END confirmation_email FROM refund_requests r LEFT JOIN refund_email_outbox q ON q.refund_id=r.id WHERE r.order_id=?",id),loyalty:{earned:one('SELECT COALESCE(SUM(quantity),0) n FROM box_credits WHERE source_order_id=?',id).n,refundImpact:one('SELECT id FROM refund_requests WHERE order_id=?',id)?rewards.refundImpact(id):null}};
+  const orderData={...o,snapshot,payment};
+  const canReviewSamplePayment=user.role==='admin'&&samplePaymentEligible(orderData)&&!!one('SELECT is_sample FROM shows WHERE id=?',o.show_id)?.is_sample;
+  return {...orderData,canReviewSamplePayment,concessions:snacks.details(id),paymentInstructions:{...paymentInstructions(snapshot.paymentBank||settings().bank,o.total,payment.reference),autoConfirmationConfigured:!!options.autoConfirmationConfigured},items:all('SELECT * FROM order_items WHERE order_id=?',id),tickets:all('SELECT * FROM tickets WHERE order_id=?',id),refund:one("SELECT r.*,CASE WHEN q.sent_at IS NOT NULL THEN 'sent' WHEN q.stopped_at IS NOT NULL THEN 'unavailable' WHEN q.refund_id IS NOT NULL THEN 'queued' END confirmation_email FROM refund_requests r LEFT JOIN refund_email_outbox q ON q.refund_id=r.id WHERE r.order_id=?",id),loyalty:{earned:one('SELECT COALESCE(SUM(quantity),0) n FROM box_credits WHERE source_order_id=?',id).n,refundImpact:one('SELECT id FROM refund_requests WHERE order_id=?',id)?rewards.refundImpact(id):null}};
  }
  function createOrder(user,b,key){return tx(()=>{
   expire();text(key,'Mã yêu cầu',120,8);ensure(Array.isArray(b.seats)&&b.seats.length>=1&&b.seats.length<=6&&new Set(b.seats).size===b.seats.length&&b.seats.every(s=>typeof s==='string'&&s.length<=120),400,'Chọn từ 1 đến 6 ghế khác nhau.');
@@ -91,6 +93,35 @@ function domain(db,options={}){
   if(o.payment.reported_at!==null)return o;
   run("UPDATE orders SET status=? WHERE id=?",o.expires_at<=now()?'needs_reconciliation':'awaiting_review',id);run("UPDATE payments SET status='reported',reported_at=COALESCE(reported_at,?) WHERE order_id=? AND status IN ('pending','reported')",now(),id);audit(user.id,'payment.report',id);return order(id,user);});}
  function reviewPayment(admin,id,b){return tx(()=>settlePayment(admin,id,b));}
+ function hasHeldSeats(o){
+  const held=all("SELECT show_id,seat_id FROM inventory WHERE order_id=? AND state='held' AND expires_at>?",o.id,now());
+  return held.length===o.items.length&&held.every(h=>h.show_id===o.show_id&&o.items.some(i=>i.seat_id===h.seat_id));
+ }
+ function issueTickets(o){
+  run("UPDATE orders SET status='paid' WHERE id=?",o.id);
+  run("UPDATE inventory SET state='sold',expires_at=NULL WHERE order_id=?",o.id);
+  for(const item of o.items)run('INSERT INTO tickets(id,order_id,seat_id,token) VALUES(?,?,?,?)',randomUUID(),o.id,item.seat_id,token());
+ }
+ function samplePaymentEligible(o){
+  return o.snapshot.isSample===true&&o.status==='held'&&o.expires_at>now()&&o.payment.status==='pending'&&
+   o.payment.received_amount===0&&!o.payment.bank_reference&&o.payment.reported_at===null&&!o.voucher_id&&!o.addons_total;
+ }
+ function reviewSamplePayment(admin,id){return tx(()=>{
+  ensure(admin?.role==='admin',403,'Chỉ quản trị viên được đối soát thử.');
+  expire();
+  const o=order(id,admin);
+  const s=show(o.show_id);
+  ensure(o.snapshot.isSample===true&&s?.is_sample,409,'Chỉ đối soát thử cho suất có nhãn Lịch thử nghiệm.');
+  if(o.payment.status==='simulated')return o;
+  ensure(samplePaymentEligible(o),409,'Cần đơn thử còn giữ chỗ, chưa báo chuyển khoản, không dùng voucher hoặc mua kèm bắp nước.');
+  requireBookableShow(s);
+  ensure(hasHeldSeats(o),409,'Ghế thử không còn được giữ.');
+  run("UPDATE payments SET status='simulated',review_note=?,reviewed_by=?,reviewed_at=? WHERE order_id=?",
+   'Đối soát thử · 0đ thực nhận.',admin.id,now(),id);
+  issueTickets(o);
+  audit(admin.id,'payment.sample_review',id,{receivedAmount:0,ticketCount:o.items.length});
+  return order(id,admin);
+ });}
  // Shared settlement core: caller must hold a database transaction. Not an API route.
  function settlePayment(admin,id,b){expire();const o=order(id,admin);const note=text(b.note,'Ghi chú đối soát',1000);ensure(['approve','reject'].includes(b.decision),400,'Quyết định không hợp lệ.');
   if(o.payment.status==='confirmed'||o.payment.received_amount>0)return o;
@@ -99,12 +130,10 @@ function domain(db,options={}){
   if(b.decision==='reject'){ensure(o.status!=='cancelled',409,'Đơn đã hủy.');run("UPDATE orders SET status='rejected' WHERE id=?",id);run("DELETE FROM inventory WHERE order_id=? AND state='held'",id);run("UPDATE payments SET status='rejected',review_note=?,reviewed_by=?,reviewed_at=? WHERE order_id=?",note,admin.id,now(),id);rewards.releaseVoucher(id);snacks.release(id);audit(admin.id,'payment.reject',id,{note});return order(id,admin);}
   const ref=text(b.bankReference,'Tham chiếu giao dịch ngân hàng',160);const amount=integer(b.receivedAmount,'Tiền thực nhận',1);
   ensure(!one('SELECT id FROM payments WHERE bank_reference=? AND order_id<>?',ref,id),409,'Giao dịch ngân hàng này đã gắn với đơn khác.');
-  const held=all("SELECT * FROM inventory WHERE order_id=? AND state='held' AND expires_at>?",id,now());
-  const canIssue=['held','awaiting_review'].includes(o.status)&&o.expires_at>now()&&held.length===o.items.length&&held.every(h=>h.show_id===o.show_id&&o.items.some(i=>i.seat_id===h.seat_id))&&amount===o.total&&rewards.canFinalizeVoucher(o)&&snacks.valid(o);
+  const canIssue=['held','awaiting_review'].includes(o.status)&&o.expires_at>now()&&hasHeldSeats(o)&&amount===o.total&&rewards.canFinalizeVoucher(o)&&snacks.valid(o);
   run('UPDATE payments SET status=?,received_amount=?,bank_reference=?,review_note=?,reviewed_by=?,reviewed_at=? WHERE order_id=?',canIssue?'confirmed':'needs_reconciliation',amount,ref,note,admin.id,now(),id);
   if(!canIssue){run("UPDATE orders SET status='needs_reconciliation' WHERE id=?",id);run("DELETE FROM inventory WHERE order_id=? AND state='held'",id);rewards.releaseVoucher(id);snacks.release(id);audit(admin.id,'payment.reconcile_required',id,{amount,ref,note});return order(id,admin);}
-  run("UPDATE orders SET status='paid' WHERE id=?",id);run("UPDATE inventory SET state='sold',expires_at=NULL WHERE order_id=?",id);
-  for(const i of o.items)run('INSERT INTO tickets(id,order_id,seat_id,token) VALUES(?,?,?,?)',randomUUID(),id,i.seat_id,token());
+  issueTickets(o);
   snacks.finalize(o);rewards.finalizeVoucher(o);rewards.purchase(one('SELECT * FROM orders WHERE id=?',id),admin.id);
   audit(admin.id,'payment.confirm',id,{amount,ref,note});return order(id,admin);
  }
@@ -124,6 +153,6 @@ function domain(db,options={}){
   audit(admin.id,'refund.complete',id,{amount,ref,note});return order(id,admin);});}
  function checkin(staff,b){return tx(()=>{const showId=text(b.showId,'Suất',120);ensure(staff.role==='admin'||one('SELECT 1 FROM staff_shows WHERE user_id=? AND show_id=?',staff.id,showId),403,'Nhân viên chưa được phân công suất này.');
   const raw=text(b.token,'Mã vé',200);const t=one('SELECT t.*,o.user_id,o.show_id,o.status order_status,o.snapshot,i.label,i.tier FROM tickets t JOIN orders o ON o.id=t.order_id JOIN order_items i ON i.order_id=t.order_id AND i.seat_id=t.seat_id WHERE t.token=? OR t.id=?',raw.replace(/^ALOVE:/,''),raw);ensure(t,404,'Vé không tồn tại.');ensure(t.show_id===showId,409,'Vé không thuộc suất đang soát.');ensure(t.status!=='cancelled'&&t.order_status!=='refunded',409,'Vé đã bị hủy.');ensure(t.status!=='used',409,'Vé đã được sử dụng.');ensure(t.order_status==='paid',409,'Đơn đang yêu cầu hoàn hoặc chưa đủ điều kiện vào cửa.');const changed=run("UPDATE tickets SET status='used',checked_at=?,checked_by=? WHERE id=? AND status='valid'",now(),staff.id,t.id);ensure(changed.changes===1,409,'Vé đã được sử dụng.');rewards.firstCheckin(t.user_id,t.order_id,staff.id);audit(staff.id,'ticket.checkin',t.id,{showId,seat:t.label});return {status:'accepted',message:t.tier==='couple'?'Vé ghế đôi hợp lệ · 2 người vào cùng lượt':'Vé hợp lệ — đã ghi nhận vào cửa',seat:t.label,title:JSON.parse(t.snapshot).title,ticketId:t.id};});}
- return {db,now,one,all,run,tx,audit,expire,settings,show,catalog,listShows,seats,order,createOrder,reportPayment,reviewPayment,settlePayment,cancel,requestRefund,resolveRefund,checkin,box:rewards.box,openBox:rewards.openBox,redeem:rewards.redeem,deliver:rewards.deliver,loyalty:rewards,concessions:snacks,u22:eligibility};
+ return {db,now,one,all,run,tx,audit,expire,settings,show,catalog,listShows,seats,order,createOrder,reportPayment,reviewPayment,reviewSamplePayment,settlePayment,cancel,requestRefund,resolveRefund,checkin,box:rewards.box,openBox:rewards.openBox,redeem:rewards.redeem,deliver:rewards.deliver,loyalty:rewards,concessions:snacks,u22:eligibility};
 }
 module.exports={domain};
