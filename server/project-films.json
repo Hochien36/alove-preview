@@ -7,6 +7,7 @@
     "title": "Cối Xay Gió Ánh Sáng",
     "genre": "Hoạt hình, Phiêu lưu, Gia đình",
     "image": "/assets/project-films/coi-xay-gio-anh-sang.png",
+    "trailer": "/assets/project-films/coi-xay-gio-anh-sang-teaser-trailer.mp4",
     "artwork": [
       "/assets/project-films/coi-xay-gio-anh-sang-banner.png",
       "/assets/project-films/coi-xay-gio-anh-sang-artwork.png"
@@ -40,6 +41,7 @@
     "duration": 180,
     "genre": "Hoạt hình",
     "image": "/assets/project-films/cai-mu-quy-phai-cua-xuan-toc-do.png",
+    "trailer": "/assets/project-films/cai-mu-quy-phai-cua-xuan-toc-do-teaser-trailer.mp4",
     "artwork": ["/assets/project-films/cai-mu-quy-phai-cua-xuan-toc-do-banner.png"],
     "status": "Đang chiếu thử nghiệm",
     "releaseDate": "2026-12-26",
@@ -52,6 +54,7 @@
     "duration": 180,
     "genre": "Hoạt hình",
     "image": "/assets/project-films/cha-va-con-gai.png",
+    "trailer": "/assets/project-films/cha-va-con-gai-teaser-trailer.mp4",
     "artwork": ["/assets/project-films/cha-va-con-gai-banner.png"],
     "status": "Đang chiếu thử nghiệm",
     "releaseDate": "2026-12-26",
@@ -64,6 +67,7 @@
     "duration": 120,
     "genre": "Hoạt hình",
     "image": "/assets/project-films/chiec-dep-cho-ben-hien.png",
+    "trailer": "/assets/project-films/chiec-dep-cho-ben-hien-teaser-trailer.mp4",
     "artwork": ["/assets/project-films/chiec-dep-cho-ben-hien-banner.png"],
     "status": "Đang chiếu thử nghiệm",
     "releaseDate": "2026-12-26",
@@ -76,6 +80,7 @@
     "duration": 120,
     "genre": "Hoạt hình",
     "image": "/assets/project-films/may-hoa-xam.png",
+    "trailer": "/assets/project-films/may-hoa-xam-teaser-trailer.mp4",
     "status": "Đang chiếu thử nghiệm",
     "releaseDate": "2026-12-26",
     "bookingState": "open"
