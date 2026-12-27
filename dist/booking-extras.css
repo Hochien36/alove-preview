@@ -10,3 +10,20 @@
 .admin-entity-fields{display:grid;gap:10px;font-size:.78rem;margin:18px 0}.admin-entity-fields>div{display:grid;grid-template-columns:minmax(90px,1fr) minmax(0,2fr);gap:12px}.admin-entity-fields dt{color:#a2b192}.admin-entity-fields dd{margin:0;color:#e0e8d8;overflow-wrap:anywhere;line-height:1.65}.admin-entity-identifiers{border-top:1px solid #35432c;padding-top:12px;font-size:.73rem;color:#a2b192}.admin-entity-identifiers summary{cursor:pointer}.admin-entity-card .profile-actions{margin-bottom:0}.admin-entity-card .btn{white-space:normal}.admin-order-heading>div{max-width:800px}.admin-order-heading p{line-height:1.8}@media(max-width:420px){.admin-entity-fields>div{grid-template-columns:100px minmax(0,1fr)}}
 
 .auth-forgot{justify-self:start;border:0;background:none;color:var(--lime);font:inherit;font-size:.85rem;text-decoration:underline;text-underline-offset:4px;padding:10px 0;cursor:pointer}.recovery-intro{max-width:650px}.recovery-intro h2{font-size:1.8rem;margin:10px 0 16px}.recovery-intro p{line-height:1.8;color:#b5c4a8}.recovery-intro .copy-row{word-break:break-all}
+
+.food-card .food-controls{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.food-stepper{display:inline-flex;align-items:center;gap:4px}
+.food-stepper button,.food-controls .food-remove{min-height:36px;border:1px solid #536843;border-radius:7px;background:#2a3921;color:#e6f3d9;font:inherit;font-size:.78rem}
+.food-stepper button{width:36px;font-size:1rem}
+.food-controls .food-remove{padding:4px 9px;background:transparent}
+.food-controls button:disabled{opacity:.45;cursor:default}
+.food-controls button:not(:disabled):hover{border-color:var(--lime)}
+.food-controls button:focus-visible,.food-card input:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.food-card .food-stepper input{width:44px;min-height:36px;padding:4px;text-align:center;appearance:textfield}
+.food-card .food-stepper input::-webkit-inner-spin-button,.food-card .food-stepper input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.food-card .food-stepper input:invalid{border-color:#e89f93}
+.order-receipt-lines>.order-receipt-food{display:grid;gap:5px}
+.order-receipt-food>div,.order-receipt-food li{display:flex;justify-content:space-between;gap:8px}
+.order-receipt-food ul{display:grid;gap:5px;list-style:none;margin:0;padding:8px 0 0;border-top:1px solid var(--line)}
+.order-receipt-food li{font-size:.7rem;color:#c5cfbe}
+.order-receipt-food li strong{font-size:inherit}

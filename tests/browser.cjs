@@ -4,11 +4,12 @@ const {openDb,seed}=require('../server/db.cjs');const {hashPassword}=require('..
 let playwright;try{playwright=require(process.env.ALOVE_PLAYWRIGHT_PATH||'playwright');}catch{playwright=require('C:/Users/ADMIN/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');}
 (async()=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'alove-browser-')),pgFixture=process.env.ALOVE_PG_TEST_URL?require('./postgres-fixture.cjs').postgresFixture():null,db=pgFixture?.db||openDb(path.join(dir,'browser.sqlite'));seed(db);
- // Future-release fixture, independent of the frozen October source snapshot.
- for(const row of db.prepare("SELECT id,data FROM events WHERE kind='movie'").all()){const e=JSON.parse(row.data);if(e.status?.startsWith('Sắp chiếu')){e.releaseDate=new Date(Date.now()+14*86400000).toISOString().slice(0,10);db.prepare('UPDATE events SET data=? WHERE id=?').run(JSON.stringify(e),row.id);}}
 
  const password='Browser-Fixture-Only-2026!';for(const [id,role] of [['admin-fixture','admin'],['staff-fixture','staff']])db.prepare('INSERT INTO users(id,email,name,password_hash,role,created_at) VALUES(?,?,?,?,?,?)').run(id,id+'@example.test',id,await hashPassword(password),role,Date.now());db.prepare('INSERT INTO staff_shows VALUES(?,?)').run('staff-fixture','sample-movie');
- const origin='http://127.0.0.1:4187',app=createApp({db,origin});await new Promise(r=>app.server.listen(4187,'127.0.0.1',r));
+ const origin='http://127.0.0.1:4187',app=createApp({db,origin});
+ // Future-release fixture, independent of the frozen October source snapshot.
+ for(const row of db.prepare("SELECT id,data FROM events WHERE kind='movie'").all()){const e=JSON.parse(row.data);if(e.status?.startsWith('Sắp chiếu')){e.releaseDate=new Date(Date.now()+14*86400000).toISOString().slice(0,10);db.prepare('UPDATE events SET data=? WHERE id=?').run(JSON.stringify(e),row.id);}}
+ await new Promise(r=>app.server.listen(4187,'127.0.0.1',r));
  const browser=await playwright.chromium.launch({channel:process.env.ALOVE_BROWSER_CHANNEL||'msedge',headless:true});const errors=[],checks=[];fs.mkdirSync('test-results',{recursive:true});
  const customer=await browser.newContext({viewport:{width:1440,height:1000},acceptDownloads:true}),adminContext=await browser.newContext(),staffContext=await browser.newContext();
  const page=await customer.newPage(),admin=await adminContext.newPage(),staff=await staffContext.newPage();for(const p of [page,admin,staff])p.on('pageerror',e=>errors.push(e.message));
@@ -16,8 +17,47 @@ let playwright;try{playwright=require(process.env.ALOVE_PLAYWRIGHT_PATH||'playwr
  async function waitCards(p){await p.goto(origin,{waitUntil:'domcontentloaded'});await p.waitForSelector('.event-card');}
  async function login(p,email){await waitCards(p);await p.locator('#account-button').click();await p.locator('[name=email]').fill(email);await p.locator('[name=password]').fill(password);await p.locator('#auth-form button[type=submit], #auth-form button.btn.primary').click();await p.waitForFunction(()=>!document.querySelector('#modal').open);}
  try{
-  await waitCards(page);assert.equal(await page.locator('.event-card').count(),7);await page.locator('#search').fill('Quỷ Dắt Tay');assert.equal(await page.locator('.event-card').count(),1);await page.locator('#search').fill('no-such-event');await page.locator('#reset-filter').click();await page.locator('[data-catalog=concert]').click();assert.equal(await page.locator('.event-card').count(),6);await page.locator('[data-catalog=now]').click();await page.screenshot({path:'test-results/desktop.png',fullPage:true});log('Retained catalog, search, movie and concert tabs');
-  await page.locator('[data-catalog=upcoming]').click();assert.equal(await page.locator('.buy-ticket:disabled').count(),4);assert.equal(await page.locator('.buy-ticket').filter({hasText:'CHƯA MỞ BÁN'}).count(),4);await page.locator('.poster-button').first().click();await page.locator('.upcoming-notice').waitFor();assert.equal(await page.locator('[data-show]').count(),0);await page.locator('#close-modal').click();await page.locator('[data-catalog=now]').click();log('Upcoming films show closed sales and no schedule buttons');
+  await waitCards(page);assert.equal(await page.locator('.event-card').count(),13);await page.locator('#search').fill('Quỷ Dắt Tay');assert.equal(await page.locator('.event-card').count(),1);await page.locator('#search').fill('no-such-event');await page.locator('#reset-filter').click();await page.locator('[data-catalog=concert]').click();assert.equal(await page.locator('.event-card').count(),10);await page.locator('[data-catalog=now]').click();await page.screenshot({path:'test-results/desktop.png',fullPage:true});log('Retained catalog, search, movie and concert tabs');
+  await page.locator('[data-catalog=upcoming]').click();assert.equal(await page.locator('.buy-ticket:disabled').count(),9);assert.equal(await page.locator('.buy-ticket').filter({hasText:'CHƯA MỞ BÁN'}).count(),9);await page.locator('.poster-button').first().click();await page.locator('.upcoming-notice').waitFor();assert.equal(await page.locator('[data-show]').count(),0);await page.locator('#close-modal').click();await page.locator('[data-catalog=now]').click();log('Upcoming films show closed sales and no schedule buttons');
+  await page.evaluate(()=>{location.hash='concerts';});
+  await page.locator('[data-catalog=concert][aria-pressed=true]').waitFor();
+  for(const [genre,id] of [['Jazz','project-hoai-niem'],['Rock','project-reverb-nights']]){
+   await page.locator('#genre').selectOption(genre);
+   assert.equal(await page.locator('.event-card').count(),1);
+   assert.equal(await page.locator('.poster-button[data-detail="'+id+'"]').count(),1);
+  }
+  await page.evaluate(()=>{location.hash='upcoming';});
+  await page.locator('[data-catalog=upcoming][aria-pressed=true]').waitFor();
+  assert.equal(await page.locator('#genre').inputValue(),'all');
+  await page.locator('#genre').selectOption('Tình cảm');
+  await page.locator('.poster-button[data-detail="project-letters-from-the-rain"]').waitFor();
+  await page.locator('#reset-filter').click();
+  await page.evaluate(()=>{location.hash='movies';});
+  await page.locator('[data-catalog=now][aria-pressed=true]').waitFor();
+  log('Same-tab catalog links navigate correctly and genre options match the selected tab');
+  for(const film of require('../server/project-films.json').filter(film=>film.trailer)){
+   const tab=film.status==='Sắp chiếu'?'upcoming':'now';
+   await page.locator(`[data-catalog="${tab}"]`).click();
+   await page.locator(`.poster-button[data-detail="${film.id}"]`).click();
+   const trailer=page.locator(`#modal video[src="${film.trailer}"]`);
+   await trailer.waitFor();
+   await trailer.scrollIntoViewIfNeeded();
+   await trailer.evaluate(video=>{video.muted=true;return video.play();});
+   await page.waitForFunction(()=>document.querySelector('#modal video').currentTime>0.1);
+   await trailer.evaluate(video=>{video.currentTime=video.duration/2;});
+   await page.waitForFunction(()=>{const video=document.querySelector('#modal video');return !video.seeking&&video.currentTime>=video.duration/2;});
+   await page.locator('#close-modal').click();
+   await page.waitForFunction(()=>document.querySelector('#modal video').paused);
+  }
+  await page.locator('[data-catalog=concert]').click();
+  await page.locator('.poster-button[data-detail="project-hoai-niem"]').click();
+  const concertArtwork=page.locator('#modal .event-artwork img[src$="/hoai-niem-banner.png"]');
+  await concertArtwork.scrollIntoViewIfNeeded();
+  await page.waitForFunction(()=>document.querySelector('#modal .event-artwork img').naturalWidth>0);
+  assert.equal(await page.locator('#modal video').count(),0);
+  await page.locator('#close-modal').click();
+  await page.locator('[data-catalog=now]').click();
+  log('All project trailers play and seek, and the concert detail loads artwork');
   await page.locator('.buy-ticket[data-detail="quy-dat-tay"]').click();await page.locator('.show-grid').waitFor();const wide=await page.locator('#modal').boundingBox();assert.ok(wide.width>=900&&wide.width<=1020);const poster=await page.locator('.movie-detail-visual').boundingBox(),intro=await page.locator('.movie-detail-intro').boundingBox();assert.ok(Math.abs(poster.width-intro.width*.4)<1);const desktopBody=await page.locator('#modal .modal-body').evaluate(e=>({client:e.clientHeight,scroll:e.scrollHeight,width:e.clientWidth,contentWidth:e.scrollWidth}));assert.ok(desktopBody.contentWidth<=desktopBody.width+1);assert.ok(desktopBody.scroll<=desktopBody.client+1,JSON.stringify(desktopBody));await page.screenshot({path:'test-results/detail-wide.png'});await page.locator('#close-modal').click();log('Wide desktop event detail displays overview and seven-day calendar and selected-day slots without scrolling');
   await page.locator('#register-button').click();await page.locator('[name=name]').fill('Khách kiểm thử');await page.locator('[name=email]').fill('customer-fixture@example.test');await page.locator('[name=password]').fill(password);await page.locator('#auth-form button.btn.primary').click();await page.waitForFunction(()=>!document.querySelector('#modal').open);log('Register customer through browser');
   await page.locator('.buy-ticket[data-detail="trai-buon-nguoi"]').click();await page.locator('[data-date="'+new Date(db.prepare("SELECT starts_at FROM shows WHERE id='sample-movie'").get().starts_at+7*3600000).toISOString().slice(0,10)+'"]').click();await page.locator('[data-show="sample-movie"]').click();await page.locator('[data-seat="sample-cinema-A8"]').click();await page.locator('[data-seat="sample-cinema-A9"]').click();await page.locator('#promo-input').fill('ALOVE10');await page.locator('#create-order-btn').click();await page.locator('#report-transfer').waitFor();const order=db.prepare('SELECT * FROM orders WHERE user_id=(SELECT id FROM users WHERE email=?)').get('customer-fixture@example.test');assert.equal(order.total,117000);assert.equal(order.status,'held');await require('./bank-qr-browser.cjs')(page,order);log('Downloaded payment QR scans with exact account, discounted amount and order reference');await page.screenshot({path:'test-results/transfer.png'});await page.locator('#report-transfer').click();await page.waitForFunction(()=>document.querySelector('.status')?.textContent.includes('Chờ đối soát'));assert.equal(db.prepare('SELECT COUNT(*) n FROM tickets').get().n,0);log('Select seats, server discount, order-specific QR, report transfer without tickets');

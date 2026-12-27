@@ -1,0 +1,55 @@
+[
+  {
+    "id": "project-hoai-niem",
+    "kind": "concert",
+    "title": "Phòng Trà Hoài Niệm",
+    "genre": "Jazz",
+    "city": "Hà Nội",
+    "venue": "Nhà hát Lớn Hà Nội",
+    "dateText": "20:00 · 25/03/2027",
+    "image": "/assets/project-concerts/hoai-niem.png",
+    "artwork": ["/assets/project-concerts/hoai-niem-banner.png"],
+    "bookingState": "open",
+    "status": "Lịch thử nghiệm",
+    "isDemo": true
+  },
+  {
+    "id": "project-verion-echoes-of-us",
+    "kind": "concert",
+    "title": "Verion: Echoes of Us",
+    "genre": "Âm nhạc",
+    "dateText": "28/03/2027",
+    "image": "/assets/project-concerts/verion-echoes-of-us.png",
+    "artwork": ["/assets/project-concerts/verion-echoes-of-us-banner.png"],
+    "bookingState": "open",
+    "status": "Lịch thử nghiệm",
+    "isDemo": true
+  },
+  {
+    "id": "project-reverb-nights",
+    "kind": "concert",
+    "title": "Reverb Nights",
+    "genre": "Rock, Indie, Alternative",
+    "city": "Hà Nội",
+    "dateText": "24/04/2027",
+    "image": "/assets/project-concerts/reverb-nights.png",
+    "artwork": ["/assets/project-concerts/reverb-nights-banner.png"],
+    "bookingState": "open",
+    "status": "Lịch thử nghiệm",
+    "isDemo": true
+  },
+  {
+    "id": "project-mong-viet",
+    "kind": "concert",
+    "title": "Mộng Việt",
+    "genre": "Âm nhạc",
+    "cast": "Lam Vũ",
+    "city": "Hà Nội",
+    "dateText": "18/09/2027",
+    "image": "/assets/project-concerts/mong-viet.png",
+    "artwork": ["/assets/project-concerts/mong-viet-banner.png"],
+    "bookingState": "open",
+    "status": "Lịch thử nghiệm",
+    "isDemo": true
+  }
+]

@@ -3,9 +3,10 @@ let catalogClockOffset=0,detailCalendar=null;
 const vnDay=stamp=>new Date(stamp+7*3600000).toISOString().slice(0,10);
 const dayStamp=day=>Date.parse(day+'T00:00:00+07:00');
 function normalized(value){return String(value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').toLowerCase().trim();}
+function eventGenres(event){return String(event.genre||'').split(/[,/·]/).map(genre=>genre.trim()).filter(Boolean);}
 function catalogMatches(e,{query='',city='all',genre='all',period='all',now=Date.now()+catalogClockOffset}={}){
  if(query&&!normalized([e.title,e.cast,e.genre].join(' ')).includes(normalized(query)))return false;
- if(genre!=='all'&&!normalized(e.genre).includes(normalized(genre)))return false;
+ if(genre!=='all'&&!eventGenres(e).some(value=>normalized(value)===normalized(genre)))return false;
  const cityMatch=value=>city==='all'||normalized(value).replace(/tp\.?\s*hcm/g,'tp. ho chi minh').includes(normalized(city));
  const from=dayStamp(vnDay(now)),date=new Date(now+7*3600000),until=period==='week'?from+7*86400000:Date.UTC(date.getUTCFullYear(),date.getUTCMonth()+1,1)-7*3600000;
  if(e.scheduleSummary?.length)return e.scheduleSummary.some(s=>cityMatch(s.city)&&(period==='all'||s.startsAt>=now&&s.startsAt>=from&&s.startsAt<until));
@@ -47,7 +48,7 @@ function calendarMarkup(){
   <div class="week-days" role="group" aria-label="Chọn ngày chiếu">${days.map(day=>{
    const count=calendar.shows.filter(show=>vnDay(show.starts_at)===day).length;
    const state=day<calendar.today?'Đã qua':count?count+' suất':calendar.movie?'0 suất':'Không có suất';
-   return `<button type="button" data-date="${day}" ${day<calendar.today?'disabled':''} aria-pressed="${day===calendar.day}" aria-label="${dateLabel(day)} · ${state}" class="${day===calendar.day?'selected':''}"><strong>${shortWeekday.format(dayStamp(day))}</strong><span>${day.slice(8)}/${day.slice(5,7)}</span><small>${state}</small></button>`;
+   return `<button type="button" data-date="${day}" ${day<calendar.today?'disabled':''} aria-pressed="${day===calendar.day}" aria-label="${dateLabel(day)} · ${state}" class="${day===calendar.day?'selected':''}"><strong>${shortWeekday.format(dayStamp(day))}</strong><span>${day.slice(8)}/${day.slice(5,7)}</span>${calendar.movie?'':`<small>${state}</small>`}</button>`;
   }).join('')}</div>
   <h4 class="show-day-heading">Suất ngày ${dateLabel(calendar.day)}</h4>${slots}`;
 }

@@ -1,5 +1,6 @@
 'use strict';
 const {randomUUID}=require('node:crypto');const {ensure,text,integer}=require('./security.cjs');
+const {projectEventsById}=require('./project-catalog.cjs');
 const schemas={
  events:{title:'text',kind:'kind',data:'event',active:'bool'},
  venues:{name:'text',city:'text',address:'text',active:'bool'},
@@ -11,7 +12,7 @@ const schemas={
  concessions:{venue_id:'id',name:'text',description:'text',kind:'foodkind',price:'foodprice',stock:'stock',active:'bool',is_sample:'bool'}
 };
 function adminService(d){
- function validate(kind,value){
+ function validate(kind,value,id){
   if(kind==='foodkind'){ensure(['popcorn','drink','combo'].includes(value),400,'Loại bắp nước không hợp lệ.');return value;}
   if(kind==='foodprice')return integer(value,'Giá bắp nước',1,10000000);
   if(kind==='giftkind'){ensure(['physical','sticker','voucher'].includes(value),400,'Loại quà không hợp lệ.');return value;}
@@ -25,13 +26,21 @@ function adminService(d){
   if(kind==='kind'){ensure(['movie','concert'].includes(value),400,'Loại sự kiện không hợp lệ.');return value;}
   if(kind==='role'){ensure(['customer','staff','admin'].includes(value),400,'Vai trò không hợp lệ.');return value;}
   if(kind==='prices'){ensure(value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).length>0&&Object.keys(value).length<=20,400,'Bảng giá không hợp lệ.');for(const [k,v] of Object.entries(value)){text(k,'Hạng vé',60);integer(v,'Giá',1);}return JSON.stringify(value);}
-  if(kind==='event'){ensure(value&&typeof value==='object'&&!Array.isArray(value),400,'Thông tin sự kiện không hợp lệ.');for(const k of ['image','trailer','posterSource'])if(value[k])ensure(/^https?:\/\//.test(value[k]),400,'Đường dẫn ảnh/trailer phải là http hoặc https.');ensure(JSON.stringify(value).length<30000,400,'Thông tin sự kiện quá dài.');return JSON.stringify(value);}
+  if(kind==='event'){
+   ensure(value&&typeof value==='object'&&!Array.isArray(value),400,'Thông tin sự kiện không hợp lệ.');
+   const project=projectEventsById.get(id);
+   for(const key of ['image','trailer','posterSource'])if(value[key]){
+    ensure(value[key]===project?.[key]||/^https?:\/\//.test(value[key]),400,'Đường dẫn ảnh/trailer phải là http hoặc https.');
+   }
+   ensure(JSON.stringify(value).length<30000,400,'Thông tin sự kiện quá dài.');
+   return JSON.stringify(value);
+  }
  }
  function save(actor,entity,id,b){ensure(schemas[entity],404,'Danh mục không hợp lệ.');return d.tx(()=>{
   ensure(!(entity==='users'&&id==='system-bank-webhook'),403,'Tài khoản hệ thống không được sửa hoặc bật đăng nhập.');const schema=schemas[entity];const old=id?d.one(`SELECT * FROM ${entity} WHERE id=?`,id):null;if(id)ensure(old,404,'Không tìm thấy bản ghi.');ensure(entity!=='users'||id,400,'Tạo tài khoản qua đăng ký hoặc công cụ quản trị cục bộ.');
   const keys=Object.keys(b);ensure(keys.length&&keys.every(k=>Object.hasOwn(schema,k)),400,'Trường dữ liệu không hợp lệ.');
   if(old){let frozen=false;if(entity==='shows')frozen=!!d.one('SELECT id FROM orders WHERE show_id=? LIMIT 1',id);if(entity==='seats')frozen=!!d.one('SELECT seat_id FROM order_items WHERE seat_id=? LIMIT 1',id);if(entity==='rooms')frozen=!!d.one('SELECT o.id FROM orders o JOIN shows s ON s.id=o.show_id WHERE s.room_id=? LIMIT 1',id);if(entity==='venues')frozen=!!d.one('SELECT o.id FROM orders o JOIN shows s ON s.id=o.show_id JOIN rooms r ON r.id=s.room_id WHERE r.venue_id=? LIMIT 1',id);if(frozen)ensure(keys.every(k=>k==='active'),409,'Đã có đơn: chỉ được ngừng/mở hoạt động, không thay đổi dữ liệu lịch sử.');}
-  const values=keys.map(k=>validate(schema[k],b[k]));const result={...old,...Object.fromEntries(keys.map((k,i)=>[k,values[i]]))};
+  const values=keys.map(k=>validate(schema[k],b[k],id));const result={...old,...Object.fromEntries(keys.map((k,i)=>[k,values[i]]))};
   if(entity==='concessions'&&old&&d.one('SELECT order_id FROM order_concessions WHERE product_id=? LIMIT 1',id))ensure(['venue_id','is_sample','kind'].every(k=>b[k]===undefined||result[k]===old[k]),409,'Sản phẩm đã có đơn: không đổi địa điểm, loại lịch hoặc loại sản phẩm; tạo sản phẩm mới.');
   if(entity==='gifts'){
    const r=JSON.parse(result.rules||'{}');

@@ -1,6 +1,7 @@
 'use strict';
 const http=require('node:http');const fs=require('node:fs');const path=require('node:path');const {randomUUID}=require('node:crypto');
-const {openDb}=require('./db.cjs');const {domain}=require('./domain.cjs');const {adminService}=require('./admin.cjs');
+const {pipeline}=require('node:stream/promises');
+const {openDb,transaction}=require('./db.cjs');const {domain}=require('./domain.cjs');const {adminService}=require('./admin.cjs');
 const {ensure,text,hashPassword,verifyPassword,digest,token}=require('./security.cjs');
 const {paymentConfig,bankWebhook}=require('./bank-webhook.cjs');
 const {developmentPaymentEnabled,simulatePayment}=require('./development-payment.cjs');
@@ -10,6 +11,35 @@ const {adminBoxPreview}=require('./admin-box-preview.cjs');
 const {manualBankProvider}=require('./payment-provider.cjs');
 const {refundEmailConfig,refundEmails}=require('./refund-emails.cjs');
 const {startPreviewSchedules}=require('./preview-schedules.cjs');
+const {insertProjectEvents}=require('./project-catalog.cjs');
+
+async function serveTrailer(req,res,filename){
+ const {size}=await fs.promises.stat(filename);
+ let start=0,end=size-1;
+ res.setHeader('Content-Type','video/mp4');
+ res.setHeader('Accept-Ranges','bytes');
+ res.setHeader('Cache-Control','no-cache');
+ if(req.headers.range){
+  const range=/^bytes=(\d*)-(\d*)$/.exec(req.headers.range);
+  if(range?.[1]){
+   start=Number(range[1]);
+   if(range[2])end=Math.min(end,Number(range[2]));
+  }else if(range?.[2]){
+   start=Math.max(0,size-Number(range[2]));
+  }
+  if(!range||(!range[1]&&!range[2])||start>end){
+   res.writeHead(416,{'Content-Range':'bytes */'+size});
+   res.end();
+   return;
+  }
+  res.statusCode=206;
+  res.setHeader('Content-Range',`bytes ${start}-${end}/${size}`);
+ }
+ res.setHeader('Content-Length',end-start+1);
+ if(req.method==='HEAD'){res.end();return;}
+ await pipeline(fs.createReadStream(filename,{start,end}),res);
+}
+
 function createApp(options={}){
  const db=options.db||openDb();const origin=options.origin||process.env.PUBLIC_ORIGIN||process.env.RENDER_EXTERNAL_URL||'http://127.0.0.1:4173';const auto=paymentConfig(options,origin);const devPayments=developmentPaymentEnabled(options,origin,db);const mailConfig=refundEmailConfig();const d=domain(db,{...options,refundEmailFrom:mailConfig?.from,developmentPayments:devPayments,paymentProvider:auto.provider,autoConfirmationConfigured:auto.enabled});const webhook=bankWebhook(d,auto);const recovery=passwordRecovery(d,origin);const news=announcements(d);const preview=adminBoxPreview(d);const admin=adminService(d);const payments=manualBankProvider(d);const secure=auto.enabled&&!options.payment?.allowInsecureLoopbackForTests?true:options.secure??(process.env.COOKIE_SECURE==='true'||process.env.RENDER==='true');
  const ttl=Number(process.env.SESSION_HOURS||12)*3600000;ensure(Number.isFinite(ttl)&&ttl>0&&ttl<=7*86400000,500,'SESSION_HOURS không hợp lệ.');
@@ -35,7 +65,11 @@ function createApp(options={}){
   if(method==='GET'&&p==='/api/health')return {ok:true,database:db.kind||'sqlite',paymentProvider:auto.provider,autoConfirmationConfigured:auto.enabled};
   if(method==='GET'&&p==='/api/config')return d.settings();
   if(method==='GET'&&p==='/api/box/catalog')return d.loyalty.publicInfo();
-  if(method==='GET'&&p==='/api/events')return {events:d.catalog(),serverTime:d.now()};
+  if(method==='GET'&&p==='/api/events'){
+   const catalog=d.catalog();
+   const events=options.previewSchedules?catalog.filter(event=>event.image):catalog;
+   return {events,serverTime:d.now()};
+  }
   if(method==='GET'&&(m=p.match(/^\/api\/events\/([^/]+)\/shows$/)))return {shows:d.listShows(decodeURIComponent(m[1]))};
   if(method==='GET'&&(m=p.match(/^\/api\/shows\/([^/]+)\/seats$/)))return d.seats(decodeURIComponent(m[1]),u?.id);
   if(method==='POST'&&['/api/register','/api/login'].includes(p)){
@@ -108,10 +142,13 @@ function createApp(options={}){
   res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('X-Frame-Options','DENY');res.setHeader('Referrer-Policy','strict-origin-when-cross-origin');
   res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; frame-src 'none'; connect-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'");
   try{const url=new URL(req.url,'http://localhost');if(url.pathname.startsWith('/api/')){res.setHeader('Cache-Control','no-store');const result=await api(req,res,url);if(res.writableEnded)return;res.setHeader('X-Alove-Time',String(d.now()));res.setHeader('Content-Type','application/json; charset=utf-8');res.end(JSON.stringify(result));return;}
-   ensure(['GET','HEAD'].includes(req.method),405,'Phương thức không hợp lệ.');const pathname=decodeURIComponent(url.pathname==='/'?'/index.html':url.pathname);const filename=path.resolve(root,'.'+pathname);ensure(filename.startsWith(root+path.sep),403,'Không được truy cập.');ensure(path.relative(root,filename).toLowerCase()!=='catalog.js',404,'Không tìm thấy file.');const ext=path.extname(filename);ensure(['.html','.js','.css','.png','.jpg','.jpeg','.webp','.svg','.ico'].includes(ext),404,'Không tìm thấy file.');const contents=await fs.promises.readFile(filename);res.setHeader('Content-Type',({'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.svg':'image/svg+xml','.webp':'image/webp'})[ext]||'application/octet-stream');res.setHeader('Cache-Control','no-cache');res.end(req.method==='HEAD'?undefined:contents);
-  }catch(e){const conflict=String(e.code||'').includes('CONSTRAINT')||/UNIQUE constraint|FOREIGN KEY constraint|CHECK constraint/.test(e.message);res.statusCode=e.status||(e.code==='ENOENT'?404:conflict?409:500);res.setHeader('Content-Type','application/json; charset=utf-8');if(res.statusCode===500)console.error('Request failed:',e.message);res.end(JSON.stringify({error:res.statusCode===500?'Lỗi máy chủ. Vui lòng thử lại.':conflict?'Dữ liệu trùng hoặc vi phạm ràng buộc.':e.message}));}
+   ensure(['GET','HEAD'].includes(req.method),405,'Phương thức không hợp lệ.');const pathname=decodeURIComponent(url.pathname==='/'?'/index.html':url.pathname);const filename=path.resolve(root,'.'+pathname);ensure(filename.startsWith(root+path.sep),403,'Không được truy cập.');ensure(path.relative(root,filename).toLowerCase()!=='catalog.js',404,'Không tìm thấy file.');const ext=path.extname(filename);
+   if(ext==='.mp4'&&filename.startsWith(path.join(root,'assets','project-films')+path.sep)){await serveTrailer(req,res,filename);return;}
+   ensure(['.html','.js','.css','.png','.jpg','.jpeg','.webp','.svg','.ico'].includes(ext),404,'Không tìm thấy file.');const contents=await fs.promises.readFile(filename);res.setHeader('Content-Type',({'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.svg':'image/svg+xml','.webp':'image/webp'})[ext]||'application/octet-stream');res.setHeader('Cache-Control','no-cache');res.end(req.method==='HEAD'?undefined:contents);
+  }catch(e){if(res.destroyed||res.headersSent){res.destroy();return;}const conflict=String(e.code||'').includes('CONSTRAINT')||/UNIQUE constraint|FOREIGN KEY constraint|CHECK constraint/.test(e.message);res.statusCode=e.status||(e.code==='ENOENT'?404:conflict?409:500);res.setHeader('Content-Type','application/json; charset=utf-8');if(res.statusCode===500)console.error('Request failed:',e.message);res.end(JSON.stringify({error:res.statusCode===500?'Lỗi máy chủ. Vui lòng thử lại.':conflict?'Dữ liệu trùng hoặc vi phạm ràng buộc.':e.message}));}
  });
  if(options.previewSchedules)server.on('close',startPreviewSchedules(db,d.now));
+ else transaction(db,()=>insertProjectEvents(db));
  const mail=mailConfig&&refundEmails(d,mailConfig,origin);
  if(mail){const mailTimer=setInterval(()=>void mail.poll().catch(()=>console.error('Không xử lý được hàng đợi email hoàn tiền.')),5000);mailTimer.unref();server.on('close',()=>{mail.stop();clearInterval(mailTimer);});}
  const timer=setInterval(()=>{try{d.tx(()=>d.expire());}catch(e){console.error('Expiry:',e.message);}},5000);timer.unref();server.on('close',()=>clearInterval(timer));return {server,db,domain:d,admin};

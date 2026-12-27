@@ -83,7 +83,6 @@
 .movie-schedules .week-navigation .btn{padding:6px 12px;min-width:38px;min-height:36px}
 .movie-schedules .week-days{margin:10px 0 15px;gap:6px}
 .movie-schedules .week-days button{gap:3px;padding:8px 2px;border-radius:8px}
-.movie-schedules .week-days small{font-size:.65rem}
 .movie-schedules .week-days button:disabled{cursor:default;opacity:.62}
 .movie-schedules .show-day-heading{margin:0 0 8px;font-size:.87rem}
 .movie-show-groups{display:grid;gap:8px}
@@ -105,6 +104,5 @@
  .movie-schedules{padding:10px}
  .movie-schedules .week-days{gap:3px}
  .movie-schedules .week-days button{font-size:.74rem}
- .movie-schedules .week-days small{font-size:.59rem}
  .movie-show-group{grid-template-columns:minmax(0,1fr);gap:7px;padding:9px}
 }

@@ -1,10 +1,12 @@
 'use strict';
 
 const {transaction}=require('./db.cjs');
-const {isUpcomingMovie,bookingClosed}=require('./event-policy.cjs');
+const {automaticReleaseTime,isUpcomingMovie,bookingClosed}=require('./event-policy.cjs');
 const {digest}=require('./security.cjs');
 const upcomingMovies=require('./upcoming-movies.json');
-const projectFilms=require('./project-films.json');
+const {insertProjectEvents}=require('./project-catalog.cjs');
+const {seedPreviewMovieSeats}=require('./preview-movie-seats.cjs');
+const {seedConcessions}=require('./concessions.cjs');
 
 const dayLength=86400000;
 const vnOffset=7*3600000;
@@ -46,7 +48,7 @@ function seedPreviewSchedules(db,now=Date.now()){
   const midnight=Date.parse(localDay(now)+'T00:00:00+07:00');
   const lastDay=midnight+horizon*dayLength;
   const lastSlot=lastDay+dayLength;
-  const newEvents=insertRows(db,'events',['id','title','kind','data'],[...upcomingMovies,...projectFilms,...demoConcerts].map(e=>[e.id,e.title,e.kind,JSON.stringify(e)]));
+  const newEvents=insertProjectEvents(db)+insertRows(db,'events',['id','title','kind','data'],[...upcomingMovies,...demoConcerts].map(e=>[e.id,e.title,e.kind,JSON.stringify(e)]));
   const events=db.prepare('SELECT id,title,kind,data FROM events WHERE active=1 ORDER BY id').all();
   const occupancy=db.prepare('SELECT s.room_id,s.starts_at,s.active,e.data,e.kind,v.city,s.event_id FROM shows s JOIN events e ON e.id=s.event_id JOIN rooms r ON r.id=s.room_id JOIN venues v ON v.id=r.venue_id WHERE s.starts_at BETWEEN ? AND ?').all(midnight-dayLength,lastSlot+dayLength);
   const roomWindows=new Map(),eventTimes=new Set();
@@ -78,13 +80,15 @@ function seedPreviewSchedules(db,now=Date.now()){
   const pendingVenues=new Map(),pendingRooms=[],pendingSeats=[],pendingShows=[];
   for(const event of events){
    const data=JSON.parse(event.data);
-   if(isUpcomingMovie(event,now)||bookingClosed(event,now))continue;
+   const release=event.kind==='movie'?automaticReleaseTime(data):NaN;
+   const firstDay=Number.isFinite(release)?Math.max(midnight,release):midnight;
+   if(firstDay>lastDay||bookingClosed(event,now)||(!Number.isFinite(release)&&isUpcomingMovie(event,now)))continue;
    const byCity=new Map(),disabledCities=new Set();
    for(const template of templates.get(event.id)?.values()||[]){
     const priority=managedRoomPriority(event,template.room_id);
     if(!priority)continue;
     const prices=JSON.parse(template.prices),tiers=tiersByRoom.get(template.room_id);
-    if(!template.room_active||!template.venue_active||!tiers?.length||!tiers.every(t=>Number.isSafeInteger(prices[t])&&prices[t]>0)){
+    if(!template.room_active||!template.venue_active||!tiers?.length||!tiers.every(t=>t==='couple'||Number.isSafeInteger(prices[t])&&prices[t]>0)){
      disabledCities.add(template.city);
      continue;
     }
@@ -110,7 +114,7 @@ function seedPreviewSchedules(db,now=Date.now()){
    const times=event.kind==='movie'?movieTimes:concertTimes;
    const length=duration(event.kind,data),ends=event.kind==='concert'?data.endsAt:null;
    for(const [city,room] of byCity){
-    for(let day=midnight;day<=lastDay;day+=dayLength)for(const minute of times){
+    for(let day=firstDay;day<=lastDay;day+=dayLength)for(const minute of times){
      const start=day+minute*60000;
      if(start<=now||Number.isFinite(ends)&&start>ends)continue;
      const key=slotKey(event.id,city,start),finish=start+length*60000;
@@ -125,6 +129,11 @@ function seedPreviewSchedules(db,now=Date.now()){
   insertRows(db,'rooms',['id','venue_id','name'],pendingRooms);
   insertRows(db,'seats',['id','room_id','label','tier'],pendingSeats);
   const shows=insertRows(db,'shows',['id','event_id','room_id','starts_at','prices','is_sample'],pendingShows);
+  seedPreviewMovieSeats(db,now);
+  const foodVenues=db.prepare(`SELECT DISTINCT r.venue_id FROM shows s JOIN rooms r ON r.id=s.room_id
+   JOIN events e ON e.id=s.event_id WHERE r.venue_id LIKE 'alove-preview-%'
+   AND e.kind='movie' AND s.is_sample=1 AND s.active=1 AND s.starts_at>?`).all(now).map(row=>row.venue_id);
+  if(foodVenues.length)seedConcessions(db,foodVenues);
   return {events:newEvents,shows,through:localDay(lastDay)};
  });
 }
