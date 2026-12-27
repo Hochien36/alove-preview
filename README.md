@@ -43,13 +43,23 @@ Bản đầy đủ cần Node đang chạy; chỉ đưa dist lên hosting tĩnh 
 
 Khôi phục mật khẩu: nút **Quên mật khẩu?** ở đăng nhập, yêu cầu được quản trị xác minh và cấp liên kết dùng một lần trong 30 phút. Chưa gửi email tự động. Xem quy trình và khôi phục quản trị khẩn cấp trong OPERATIONS.md.
 
+## Các luồng sử dụng chính
+
+| Vai trò | Luồng | Kết quả và nhánh xử lý |
+|---|---|---|
+| Khách | Tìm phim hoặc concert, lọc địa điểm và thời gian, xem chi tiết | Phim sắp chiếu chỉ xem thông tin. Concert tham khảo dẫn tới nguồn công bố. Sự kiện mở bán cho chọn suất. |
+| Khách | Chọn suất, ghế hoặc khu đứng, tạo đơn | Máy chủ tính giá và giữ chỗ có hạn. Suất phim có thể có bắp nước và ưu đãi U22. Khi hết hạn, chỗ được trả về kho. |
+| Khách và quản trị | Đối soát giao dịch theo mã đơn | Khoản đủ tiền và đúng hạn phát vé QR. Khoản trễ hoặc sai tiền cần đối soát riêng. Trên lịch thử nghiệm, quản trị có thể phát vé QR thử với 0đ thực nhận. |
+| Nhân viên được phân công hoặc quản trị | Soát QR trên đúng suất | Vé hợp lệ được đánh dấu đã dùng. Vé sai suất, đã dùng hoặc đã hủy bị từ chối. |
+| Khách và quản trị | Yêu cầu, xem xét và ghi nhận hoàn tiền | Điều kiện dựa trên khoản thực nhận và trạng thái sử dụng. Vé chưa dùng tạm khóa trong lúc chờ. Khi hoàn được ghi nhận, vé bị hủy. |
+
 ## Kiểm thử lịch tuần, concert và ưu đãi
 
 Chạy ` .\alove.cmd dev ` rồi mở **http://127.0.0.1:4174**. Chế độ này tự tạo database riêng `data/alove-development.sqlite`, seed phim thật theo nguồn Galaxy và lịch trải nghiệm hai tuần, không đọc `.env.cloud.local` hay đổi dữ liệu online. Đăng ký tài khoản thử → lọc phim → chọn ngày/suất → chọn vé → tạo đơn → **Giả lập thanh toán thành công** → vào Ưu đãi & AloVé để mở túi và dùng voucher. Không chuyển tiền thật. Cổng 4174 chỉ nghe loopback.
 
 Để bổ sung phim mẫu và lịch bảy ngày cho database đang vận hành: ` .\alove.cmd seed-experience `. Lệnh hiện bổ sung danh mục phim thật cho Hà Nội/Ninh Bình và lịch trải nghiệm; ngừng hiển thị ba phim hư cấu cũ nhưng giữ nguyên đơn/vé đã có.
 
-Bản online/production không có nút hoặc API thanh toán thử. Phải dùng xác nhận thanh toán thật qua cơ chế đã cấu hình để được tính đơn mua/lượt mở. Không dùng đơn giữ chỗ hoặc nút “Tôi đã chuyển khoản” để tính quyền lợi.
+Bản online không có trình giả lập thanh toán dành cho khách. Quản trị có thể dùng **Đối soát thử và phát vé QR** cho đơn giữ chỗ trên lịch thử nghiệm, chưa báo chuyển khoản, không dùng voucher và không mua kèm bắp nước. Vé thử ghi nhận 0đ thực nhận, không tính doanh thu hoặc lượt AloVé. Bản development có trình giả lập riêng để kiểm tra luồng thanh toán và quyền lợi trên dữ liệu cục bộ.
 
 ## Thử AloVé và thông báo khách hàng
 

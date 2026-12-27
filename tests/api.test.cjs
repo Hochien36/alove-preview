@@ -74,7 +74,17 @@ test('Alove: API integration and transactional invariants',async t=>{
  await t.test('holds expire and late transfer never takes reassigned seats',async()=>{
   const expired=await make(alice,[seat(4)]);await ok(alice,'/orders/'+expired.id+'/report-transfer','POST',{});clock+=301000;const o=await ok(alice,'/orders/'+expired.id);assert.equal(o.status,'needs_reconciliation');const replacement=await make(bob,[seat(4)]);await approve(replacement.id,{bankReference:'BANK-NEW-4'});const late=await approve(expired.id,{bankReference:'BANK-LATE-4'});assert.equal(late.status,'needs_reconciliation');assert.equal(late.tickets.length,0);assert.equal(db.prepare('SELECT order_id FROM inventory WHERE seat_id=? AND show_id=?').get(seat(4),'sample-movie').order_id,replacement.id);const response=await ok(alice,'/orders/'+expired.id+'/refund','POST',{reason:'Late payment fixture',payoutDetails:'Test-only account'});assert.equal(response.refund.amount,65000);
  });
- await t.test('price mismatch goes to reconciliation without ticket',async()=>{const o=await make(alice,[seat(5)]);const r=await approve(o.id,{receivedAmount:64000});assert.equal(r.status,'needs_reconciliation');assert.equal(r.tickets.length,0);});
+ await t.test('reporting after a mismatched receipt preserves reconciliation and the refund path',async()=>{
+  const order=await make(alice,[seat(5)]);
+  const received=await approve(order.id,{receivedAmount:64000});
+  assert.equal(received.status,'needs_reconciliation');
+  assert.equal(received.tickets.length,0);
+  const reported=await ok(alice,'/orders/'+order.id+'/report-transfer','POST',{});
+  assert.equal(reported.status,'needs_reconciliation');
+  assert.equal(reported.payment.received_amount,64000);
+  const refund=await ok(alice,'/orders/'+order.id+'/refund','POST',{reason:'Mismatched deposit fixture',payoutDetails:'Test-only account'});
+  assert.equal(refund.refund.amount,64000);
+ });
  await t.test('manual rejection releases hold; cancellation is idempotent',async()=>{const o=await make(alice,[seat(6)]);await ok(admin,'/admin/orders/'+o.id+'/review','POST',{decision:'reject',note:'No transfer found; isolated fixture'});assert.equal(db.prepare('SELECT COUNT(*) n FROM inventory WHERE order_id=?').get(o.id).n,0);const c=await make(bob,[seat(6)]);assert.equal((await ok(bob,'/orders/'+c.id+'/cancel','POST',{})).status,'cancelled');assert.equal((await ok(bob,'/orders/'+c.id+'/cancel','POST',{})).status,'cancelled');});
  await t.test('refund request does not claim money returned; completion cancels ticket once',async()=>{
   const o=await make(alice,[seat(7)]);const paid=await approve(o.id);const request=await ok(alice,'/orders/'+o.id+'/refund','POST',{reason:'Cannot attend test schedule',payoutDetails:'Test bank account'});assert.equal(request.status,'refund_requested');assert.equal(request.refund.status,'requested');assert.equal((await staff.req('/staff/checkin','POST',{showId:'sample-movie',token:paid.tickets[0].token})).status,409);const body={decision:'approve',amount:65000,reference:'REFUND-7',note:'Test transfer fixture'};const results=await Promise.all([admin.req('/admin/orders/'+o.id+'/refund','POST',body),admin.req('/admin/orders/'+o.id+'/refund','POST',body)]);assert.deepEqual(results.map(r=>r.status),[200,200]);assert.equal((await ok(alice,'/orders/'+o.id)).tickets[0].status,'cancelled');assert.equal((await staff.req('/staff/checkin','POST',{showId:'sample-movie',token:paid.tickets[0].token})).status,409);

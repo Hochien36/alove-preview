@@ -7,7 +7,7 @@ const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 let type='movie',catalogTab='now';
 function range(min,max){if(!Number.isFinite(min))return 'Chưa có giá';return min===max||!Number.isFinite(max)?money(min):money(min)+' – '+money(max);}
 const hasProjectPoster=event=>Boolean(event.image?.startsWith('/assets/project-films/'));
-function poster(e){return e.image?`<img ${e.kind==='concert'?'class="concert-poster-image"':hasProjectPoster(e)?'class="project-film-poster"':''} src="${esc(e.image)}" alt="Poster ${esc(e.title)}" loading="lazy">`:`<div class="concert-art"><span class="poster-brand">${e.kind==='movie'?'ALOVE CINEMA':'ALOVE LIVE'}</span><strong>${esc(e.title)}</strong><small>${esc(e.dateText||(e.releaseDate?dateLabel(e.releaseDate):'Lịch chưa cung cấp'))}<br>${esc(e.venue||'')}</small></div>`;}
+function poster(e){return e.image?`<img src="${esc(e.image)}" alt="Poster ${esc(e.title)}" loading="lazy">`:`<div class="concert-art"><span class="poster-brand">${e.kind==='movie'?'ALOVE CINEMA':'ALOVE LIVE'}</span><strong>${esc(e.title)}</strong><small>${esc(e.dateText||(e.releaseDate?dateLabel(e.releaseDate):'Lịch chưa cung cấp'))}<br>${esc(e.venue||'')}</small></div>`;}
 function renderCatalog(){
  const events=EVENTS.filter(e=>type==='all'||(catalogTab==='concert'?e.kind==='concert'&&e.catalogState!=='ended':e.kind==='movie'&&(catalogTab==='upcoming'?e.catalogState==='upcoming':e.catalogState!=='upcoming'&&e.catalogState!=='unverified')));
  const genreSelect=$('#genre');
@@ -26,6 +26,14 @@ function renderCatalog(){
  $('#results-count').textContent=`${filtered.length} sự kiện`;$('#no-results').classList.toggle('hidden',filtered.length>0);
  $('#catalog-title').textContent=catalogTab==='concert'?'Concert & show':catalogTab==='upcoming'?'Phim sắp chiếu':'Phim đang chiếu';document.querySelectorAll('[data-catalog]').forEach(b=>{b.classList.toggle('active',type!=='all'&&b.dataset.catalog===catalogTab);b.setAttribute('aria-pressed',String(type!=='all'&&b.dataset.catalog===catalogTab));});
 }
+$('#event-grid').addEventListener('load', ({target: image}) => {
+ if (!image.matches('.poster-button > img:not(.poster-backdrop)') || image.naturalWidth <= image.naturalHeight) return;
+ const backdrop = image.cloneNode();
+ backdrop.className = 'poster-backdrop';
+ backdrop.alt = '';
+ backdrop.setAttribute('aria-hidden', 'true');
+ image.before(backdrop);
+}, true);
 $('#search').addEventListener('input',renderCatalog);['city','period','genre'].forEach(id=>$('#'+id).addEventListener('change',renderCatalog));
 $('#reset-filter').onclick=()=>{$('#search').value='';['city','period','genre'].forEach(id=>$('#'+id).value='all');$('#header-city').value='all';renderCatalog();};
 

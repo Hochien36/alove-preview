@@ -90,7 +90,7 @@ function domain(db,options={}){
   audit(user.id,'order.create',id,{seats:selected.map(s=>s.label),total:subtotal-discount+addonsTotal,addonsTotal});return order(id,user);
  });}
  function reportPayment(user,id){return tx(()=>{expire();const o=order(id,user);ensure(o.user_id===user.id,403,'Chỉ chủ đơn được báo chuyển khoản.');if(['paid','refund_requested','refunded'].includes(o.status))return o;ensure(!['cancelled','rejected'].includes(o.status),409,'Đơn đã hủy hoặc bị từ chối.');
-  if(o.payment.reported_at!==null)return o;
+  if(!['held','expired'].includes(o.status)||o.payment.status!=='pending'||o.payment.reported_at!==null)return o;
   run("UPDATE orders SET status=? WHERE id=?",o.expires_at<=now()?'needs_reconciliation':'awaiting_review',id);run("UPDATE payments SET status='reported',reported_at=COALESCE(reported_at,?) WHERE order_id=? AND status IN ('pending','reported')",now(),id);audit(user.id,'payment.report',id);return order(id,user);});}
  function reviewPayment(admin,id,b){return tx(()=>settlePayment(admin,id,b));}
  function hasHeldSeats(o){

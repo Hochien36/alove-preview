@@ -1,12 +1,15 @@
 'use strict';
 function bankQrMarkup(payload){const qr=qrcode(0,'M');qr.addData(payload);qr.make();return qr.createSvgTag({cellSize:6,margin:24,scalable:true});}
 function bankPaymentMarkup(o,b){
- const i=o.paymentInstructions,canPay=['held','awaiting_review'].includes(o.status);
+ const i=o.paymentInstructions,canPay=o.status==='held',canReport=canPay||o.status==='expired';
  const qr=i?.qrPayload?`<div class="bank-qr" role="img" aria-label="QR chuyển khoản ${money(o.total)} cho đơn ${esc(o.id)}">${bankQrMarkup(i.qrPayload)}</div><button class="btn secondary" id="download-bank-qr">Tải QR chuyển khoản</button><p class="notice">QR có sẵn số tiền ${money(o.total)} và nội dung ${esc(o.payment.reference)}. Kiểm tra tên chủ tài khoản trước khi xác nhận.</p>`:`<img class="bank-qr" src="${esc(b.qrPath)}" alt="Mã QR chuyển khoản"><p class="notice">${esc(i?.qrError||'Chưa cấu hình QR theo đơn.')} Nhập đúng số tiền và nội dung chuyển khoản.</p>`;
  const instructions=canPay?`<div data-active-payment><p>${esc(b.name)} · ${esc(b.accountName)}</p>${copyRow('Số tài khoản',b.accountNumber)}${copyRow('Số tiền',String(o.total))}${copyRow('Mã đơn',o.id)}${copyRow('Nội dung chuyển khoản',o.payment.reference)}${qr}</div>`:'';
  const status=i?.autoConfirmationConfigured?'Hệ thống tự phát vé khi nhận đủ tiền đúng nội dung trong hạn giữ ghế.':'Chưa kết nối xác nhận ngân hàng tự động. Cần quản trị đối soát.';
- const action=i?.autoConfirmationConfigured?'<button class="btn secondary" id="refresh-auto-payment">Kiểm tra trạng thái thanh toán</button>':'<button class="btn primary" id="report-transfer">Tôi đã chuyển khoản — yêu cầu kiểm tra</button>';
- return `<div class="bank-details"><h3>Chuyển khoản theo đơn</h3>${instructions}<p id="order-countdown"></p><p class="notice">Hạn giữ ghế: ${timeLabel(o.expires_at)}. ${status} Trang tự cập nhật trạng thái.</p>${action}${o.status==='held'?'<button class="btn secondary" id="cancel-order">Hủy đơn chưa chuyển tiền</button>':''}</div>`;
+ const action=i?.autoConfirmationConfigured
+  ?'<button class="btn secondary" id="refresh-auto-payment">Kiểm tra trạng thái thanh toán</button>'
+  :canReport?`<button class="btn primary" id="report-transfer">${canPay?'Tôi đã chuyển khoản — yêu cầu kiểm tra':'Báo khoản đã chuyển trước đó'}</button>`:'';
+ const heading=canPay?'Chuyển khoản theo đơn':'Theo dõi đối soát';
+ return `<div class="bank-details"><h3>${heading}</h3>${instructions}<p id="order-countdown"></p><p class="notice">Hạn giữ ghế: ${timeLabel(o.expires_at)}. ${status} Trang tự cập nhật trạng thái.</p>${action}${o.status==='held'?'<button class="btn secondary" id="cancel-order">Hủy đơn chưa chuyển tiền</button>':''}</div>`;
 }
 function bindBankDownload(o){const button=$('#download-bank-qr');if(!button)return;button.onclick=act(async()=>{const element=$('.bank-qr svg');if(!element)throw Error('Không có QR để tải.');const svg=element.cloneNode(true);svg.setAttribute('width','640');svg.setAttribute('height','640');const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg));await img.decode();const canvas=document.createElement('canvas');canvas.width=canvas.height=640;canvas.getContext('2d').drawImage(img,0,0,640,640);const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw Error('Không tạo được ảnh QR.');download('Alove-transfer-'+o.id+'.png',blob,'image/png');});}
 let paymentPolling=false;

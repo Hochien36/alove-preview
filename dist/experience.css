@@ -69,7 +69,6 @@
 .movie-detail-visual img,.movie-detail-art{width:100%;aspect-ratio:4/3;border-radius:12px}
 .movie-detail-visual img{display:block;object-fit:contain;background:#26333a}
 .movie-detail-visual .project-film-poster{aspect-ratio:auto;height:auto}
-.poster-button img.project-film-poster{object-fit:contain;background:#191827}
 .movie-detail-art{display:grid;align-content:space-between;gap:12px;padding:clamp(10px,2.4vw,28px);background:radial-gradient(ellipse at top right,#547747,transparent 65%),linear-gradient(145deg,#31492f,#18281c);border:1px solid #607851;color:#e5f4dd;box-sizing:border-box}
 .movie-detail-art span{font-weight:700;font-size:clamp(.58rem,1.2vw,.78rem);letter-spacing:.11em;color:#c5f36b}
 .movie-detail-art strong{font-size:clamp(.92rem,3.4vw,2.35rem);line-height:1.07;overflow-wrap:anywhere}

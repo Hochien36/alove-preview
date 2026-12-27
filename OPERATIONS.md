@@ -40,12 +40,18 @@ Database: `data/alove.sqlite`, ngoài thư mục public. Dừng/mở lại serve
 3. Đơn giữ ghế mặc định 300 giây. Màn hình hiện ngân hàng, chủ tài khoản, số tài khoản, số tiền, mã đơn, nội dung chuyển khoản riêng và nút sao chép.
 4. Ảnh gốc giữ nguyên ở `dist/assets/bank-qr-original.png`, SHA-256 `4FEE8EAD6D2175C8FACEFA6588EA5DAFDEF86E43C6F99F76BEC1BDE013912064`. Bản cắt chỉ còn QR ở `dist/assets/bank-qr-cropped.png`; đã giải mã bằng jsQR và đối chiếu nội dung trùng bản gốc, không đoán payload hoặc vẽ lại ảnh gốc.
 5. Màn thanh toán dùng QR riêng cho đơn, tạo cục bộ từ đúng BIN/tài khoản đã giải mã (Techcombank `970407`, tài khoản `19075170299011`), tiền sau giảm giá và nội dung chuyển khoản riêng. Mã QR mới sẽ khác ma trận của mã gốc vì đã thêm tiền/nội dung; tài khoản nhận giữ đúng theo cấu hình. Khách quét hoặc tải PNG 640×640, kiểm tra tên chủ tài khoản trong ứng dụng ngân hàng rồi xác nhận chuyển. Không gọi API tạo ảnh hay dịch vụ trả phí. QR ngân hàng lưu bên ngoài web không tự hết hiệu lực; đơn hết hạn trên web sẽ ẩn QR và khoản chuyển đến trễ vẫn cần đối soát.
-6. **Tôi đã chuyển khoản** chỉ yêu cầu kiểm tra: không kéo dài giữ ghế, không xác nhận thanh toán, không phát vé. Trang tự kiểm tra trạng thái mỗi 4 giây khi hộp đơn đang mở, tự hiện vé sau khi có xác nhận hợp lệ.
+6. **Tôi đã chuyển khoản** chỉ yêu cầu kiểm tra: không kéo dài giữ ghế, không xác nhận thanh toán, không phát vé. Sau khi khách báo chuyển, trang ẩn QR thanh toán và theo dõi đối soát mỗi 4 giây khi hộp đơn đang mở. Khoản đã chuyển trước khi ghế hết hạn vẫn có thể báo để đối chiếu. Vé tự hiện sau khi có xác nhận hợp lệ.
 7. Hiện chưa có API/webhook ngân hàng; chủ dự án đã chọn hoàn thiện QR trước. Quản trị vẫn vào **Đơn hàng → Xem / đối soát**, kiểm tra giao dịch trong ngân hàng, nhập tiền thực nhận, tham chiếu và ghi chú, rồi xác nhận. Một tham chiếu ngân hàng chỉ gắn một đơn. Không tự đánh dấu trả tiền chỉ vì khách bấm nút hoặc quét QR.
 8. Đúng tiền + còn hạn + mọi ghế vẫn thuộc đơn: server bán ghế và phát vé trong cùng transaction. Bấm lặp không tạo thêm vé.
 9. Trễ hạn, sai tiền hoặc đơn đã hủy/từ chối: khoản thu vào **cần đối soát**, không lấy lại ghế, không phát vé. Sau khi quản trị ghi nhận khoản thực nhận, khách có thể yêu cầu hoàn; người vận hành chuyển tiền hoàn thủ công.
 
 Ngân hàng theo yêu cầu: **Techcombank — HO HUU CHIEN — 19075170299011**, BIN **970407**, đã đọc từ mã gốc. Đổi trong `.env` trước khi có cấu hình database, hoặc **Quản trị → Cấu hình**; cần BIN 6 chữ số và số tài khoản chính xác. Cấu hình database ưu tiên hơn `.env`. Đơn mới giữ snapshot ngân hàng để thay cấu hình sau đó không đổi QR của đơn đang chờ. Khi đổi tài khoản, thay cả BIN, ảnh dự phòng tương ứng và đối chiếu lại bằng ngân hàng. Nếu thiếu cấu hình hợp lệ, web chỉ dùng ảnh dự phòng và ghi rõ chưa có tiền/nội dung thay vì tạo QR với ngân hàng suy đoán. Hệ thống không thực hiện xác minh quyền sở hữu tài khoản hoặc đọc số dư.
+
+## Đối soát thử trên Alove Preview
+
+1. Khách chọn suất có nhãn **Lịch thử nghiệm** và tạo đơn còn giữ ghế. Khi thử luồng này, bỏ voucher và bắp nước, gửi mã đơn cho quản trị. Khách không chuyển khoản hoặc bấm nút báo chuyển khoản.
+2. Quản trị mở **Đơn hàng → Xem / đối soát → Đối soát thử và phát vé QR** trong hạn giữ ghế. Áp dụng cho cả phim và concert. Đơn đã báo chuyển khoản chuyển sang luồng đối chiếu riêng.
+3. Khách xem hoặc tải vé trong **Vé của tôi**. Đơn hiển thị **Đã đối soát thử** với 0đ thực nhận, không phát sinh lượt AloVé hoặc hoàn tiền. QR dùng để kiểm tra soát vé một lần trên Alove.
 
 ## Trạng thái đơn và hoàn tiền
 
